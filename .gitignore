@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.DS_Store
+
+# Dataset files
+data/raw/
+data/processed/
+
+# Generated artifacts
+models/*.joblib
+results/*.json
+*.log
