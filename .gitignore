@@ -13,3 +13,6 @@ data/processed/
 models/*.joblib
 results/*.json
 *.log
+
+# PyTorch model weights
+models/*.pt

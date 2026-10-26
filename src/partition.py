@@ -5,7 +5,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
 
-NUM_CLIENTS = 5
+NUM_CLIENTS = 3
 SEED = 42
 ALPHA = 0.5       # smaller = more uneven (non-IID)
 MIN_SIZE = 200    # every client must get at least this many records
@@ -43,9 +43,7 @@ def describe(name, parts, y):
         attack_share = 100 * y[rows].mean()
         print(f"{i:>7} {len(rows):>9} {attack_share:>8.1f}%")
 
-
-def save(filename, parts):
-    np.savez(PROCESSED / filename, **{f"client_{i}": p for i, p in enumerate(parts)})
+np.savez(PROCESSED / filename, **{f"client_{i}": p for i, p in enumerate(parts)})
 
 
 def main():
