@@ -1,14 +1,17 @@
 from pathlib import Path
 import json
 
+import joblib
+import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
 RESULTS = ROOT / "results"
+MODELS = ROOT / "models"
 
 COLUMNS = [
     "duration", "protocol_type", "service", "flag", "src_bytes",
@@ -28,6 +31,7 @@ COLUMNS = [
 
 CATEGORICAL = ["protocol_type", "service", "flag"]
 
+
 def load_dataset(filename):
     path = RAW / filename
     if not path.exists():
@@ -36,9 +40,11 @@ def load_dataset(filename):
     df["label"] = df["label"].astype(str).str.strip()
     return df
 
+
 def main():
     PROCESSED.mkdir(parents=True, exist_ok=True)
     RESULTS.mkdir(parents=True, exist_ok=True)
+    MODELS.mkdir(parents=True, exist_ok=True)
 
     train = load_dataset("KDDTrain+.txt")
     test = load_dataset("KDDTest+.txt")
@@ -51,46 +57,29 @@ def main():
     X_train = train.drop(columns=["label", "difficulty"])
     X_test = test.drop(columns=["label", "difficulty"])
 
-    numeric = [
-        column for column in X_train.columns
-        if column not in CATEGORICAL
-    ]
+    numeric = [c for c in X_train.columns if c not in CATEGORICAL]
 
-    # Fit the encoder on training data only.
-    preprocessor = ColumnTransformer([
-        (
-            "categorical",
-            OneHotEncoder(handle_unknown="ignore"),
-            CATEGORICAL,
-        ),
-        ("numeric", "passthrough", numeric),
-    ])
-
-    X_train_ready = preprocessor.fit_transform(X_train)
-    X_test_ready = preprocessor.transform(X_test)
-
-    # Save features and labels separately.
-    import numpy as np
-
-    np.savez_compressed(
-        PROCESSED / "train.npz",
-        X=X_train_ready.toarray().astype("float32")
-        if hasattr(X_train_ready, "toarray")
-        else X_train_ready.astype("float32"),
-        y=y_train.to_numpy(),
+    # Fit encoder and scaler on training data only.
+    preprocessor = ColumnTransformer(
+        [
+            (
+                "categorical",
+                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                CATEGORICAL,
+            ),
+            ("numeric", StandardScaler(), numeric),
+        ],
+        sparse_threshold=0,  # always return a normal dense array
     )
 
-    np.savez_compressed(
-        PROCESSED / "test.npz",
-        X=X_test_ready.toarray().astype("float32")
-        if hasattr(X_test_ready, "toarray")
-        else X_test_ready.astype("float32"),
-        y=y_test.to_numpy(),
-    )
+    X_train_ready = preprocessor.fit_transform(X_train).astype("float32")
+    X_test_ready = preprocessor.transform(X_test).astype("float32")
 
-    # Keep preprocessing for consistent future use.
-    import joblib
-    joblib.dump(preprocessor, ROOT / "models" / "preprocessor.joblib")
+    np.savez_compressed(PROCESSED / "train.npz", X=X_train_ready, y=y_train.to_numpy())
+    np.savez_compressed(PROCESSED / "test.npz", X=X_test_ready, y=y_test.to_numpy())
+
+    # Keep the fitted preprocessor for consistent future use.
+    joblib.dump(preprocessor, MODELS / "preprocessor.joblib")
 
     summary = {
         "train_records": int(len(y_train)),
@@ -100,6 +89,7 @@ def main():
         "train_attack": int((y_train == 1).sum()),
         "test_normal": int((y_test == 0).sum()),
         "test_attack": int((y_test == 1).sum()),
+        "scaling": "StandardScaler on numeric columns (fit on train only)",
     }
 
     with open(RESULTS / "preprocessing_summary.json", "w") as f:
@@ -108,6 +98,7 @@ def main():
     print("Preprocessing completed successfully!")
     print(json.dumps(summary, indent=2))
     print("Saved processed data in:", PROCESSED)
+
 
 if __name__ == "__main__":
     main()
