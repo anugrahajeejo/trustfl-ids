@@ -16,3 +16,6 @@ results/*.json
 
 # PyTorch model weights
 models/*.pt
+
+data/
+

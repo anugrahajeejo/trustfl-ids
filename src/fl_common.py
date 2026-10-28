@@ -14,13 +14,19 @@ PROCESSED = ROOT / "data" / "processed"
 
 
 def load_client_loader(client_id, partition="iid", batch_size=256, seed=42):
-    """Load ONLY this client's rows. partition is 'iid' or 'non_iid'."""
-    rows = np.load(PROCESSED / f"partition_{partition}.npz")[f"client_{client_id}"]
-    data = np.load(PROCESSED / "train.npz")
-    X = torch.from_numpy(data["X"][rows])
-    y = torch.from_numpy(data["y"][rows]).float()
+    """Load only the selected client's training records."""
+    partition_path = PROCESSED / f"partition_{partition}.npz"
+    train_path = PROCESSED / "train.npz"
+
+    with np.load(partition_path) as partitions:
+        rows = partitions[f"client_{client_id}"].copy()
+
+    with np.load(train_path) as data:
+        X = torch.from_numpy(data["X"][rows].copy())
+        y = torch.from_numpy(data["y"][rows].copy()).float()
 
     generator = torch.Generator().manual_seed(seed + client_id)
+
     loader = DataLoader(
         TensorDataset(X, y),
         batch_size=batch_size,
@@ -29,7 +35,16 @@ def load_client_loader(client_id, partition="iid", batch_size=256, seed=42):
     )
     return loader, len(rows)
 
+def load_validation_data():
+    """Load server-side validation records reserved from client training."""
+    with np.load(PROCESSED / "validation_indices.npz") as data:
+        indices = data["indices"].copy()
 
+    with np.load(PROCESSED / "train.npz") as data:
+        X = torch.from_numpy(data["X"][indices].copy())
+        y = torch.from_numpy(data["y"][indices].copy()).float()
+
+    return X, y
 def get_parameters(model):
     """Model weights as a list of NumPy arrays (what Flower sends around)."""
     return [value.detach().cpu().numpy() for value in model.state_dict().values()]

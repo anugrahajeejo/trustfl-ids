@@ -53,9 +53,10 @@ def main():
         return
 
     fl.client.start_client(
-        server_address=args.server,
-        client=client.to_client(),
-    )
+    server_address=args.server,
+    client=client.to_client(),
+    insecure=True,
+)
 
 
 if __name__ == "__main__":

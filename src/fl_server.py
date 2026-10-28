@@ -31,8 +31,10 @@ class SavingFedAvg(FedAvg):
 
 
 def main():
-    MODELS.mkdir(exist_ok=True)
-    RESULTS.mkdir(exist_ok=True)
+    import torch
+
+    MODELS.mkdir(parents=True, exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
 
     initial_model = IDSNet()
     initial_parameters = get_parameters(initial_model)
@@ -48,7 +50,11 @@ def main():
         ),
     )
 
-    print(f"Starting federated server: {NUM_CLIENTS} clients, {NUM_ROUNDS} rounds")
+    print(
+        f"Starting federated server: {NUM_CLIENTS} clients, "
+        f"{NUM_ROUNDS} rounds",
+        flush=True,
+    )
 
     history = fl.server.start_server(
         server_address="127.0.0.1:8080",
@@ -62,9 +68,11 @@ def main():
         )
         final_model = IDSNet()
         set_parameters(final_model, final_arrays)
-        torch_state = final_model.state_dict()
-        import torch
-        torch.save(torch_state, MODELS / "federated_iid.pt")
+
+        torch.save(
+            final_model.state_dict(),
+            MODELS / "federated_iid.pt",
+        )
         print(f"Global model saved to {MODELS / 'federated_iid.pt'}")
     else:
         print("WARNING: No aggregated model parameters were received.")
