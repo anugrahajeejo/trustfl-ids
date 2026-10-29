@@ -19,3 +19,6 @@ models/*.pt
 
 data/
 
+
+desktop.ini
+src/partition_backup.py
