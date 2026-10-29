@@ -1,0 +1,48 @@
+{
+  "model": "Random Forest",
+  "dataset": "CIC-IDS2017",
+  "training_records": 589193,
+  "test_records": 147299,
+  "features": 69,
+  "accuracy": 0.99822809387708,
+  "precision": 0.998349687778769,
+  "recall": 0.9977711407301743,
+  "f1_score": 0.9980603304126814,
+  "confusion_matrix": [
+    [
+      79889,
+      111
+    ],
+    [
+      150,
+      67149
+    ]
+  ],
+  "classification_report": {
+    "Benign": {
+      "precision": 0.9981259136171117,
+      "recall": 0.9986125,
+      "f1-score": 0.9983691475202919,
+      "support": 80000.0
+    },
+    "Attack": {
+      "precision": 0.998349687778769,
+      "recall": 0.9977711407301743,
+      "f1-score": 0.9980603304126814,
+      "support": 67299.0
+    },
+    "accuracy": 0.99822809387708,
+    "macro avg": {
+      "precision": 0.9982378006979403,
+      "recall": 0.9981918203650871,
+      "f1-score": 0.9982147389664866,
+      "support": 147299.0
+    },
+    "weighted avg": {
+      "precision": 0.9982281531252235,
+      "recall": 0.99822809387708,
+      "f1-score": 0.9982280529947005,
+      "support": 147299.0
+    }
+  }
+}

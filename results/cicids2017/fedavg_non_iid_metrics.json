@@ -1,0 +1,21 @@
+{
+    "dataset": "CIC-IDS2017",
+    "method": "FedAvg",
+    "partition": "non_iid",
+    "test_records": 147299,
+    "features": 69,
+    "accuracy": 0.9841478896665965,
+    "precision": 0.9753417039833757,
+    "recall": 0.9903416098307553,
+    "f1_score": 0.982784425619134,
+    "confusion_matrix": [
+        [
+            78315,
+            1685
+        ],
+        [
+            650,
+            66649
+        ]
+    ]
+}
