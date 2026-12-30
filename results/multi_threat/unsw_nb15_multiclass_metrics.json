@@ -1,0 +1,86 @@
+{
+  "dataset": "unsw_nb15",
+  "dataset_display": "UNSW-NB15",
+  "source": "real_public_dataset",
+  "num_classes": 10,
+  "class_names": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "input_features": 194,
+  "train_records": 175341,
+  "test_records": 82332,
+  "accuracy": 0.6578851479376184,
+  "macro_f1": 0.41561667069831876,
+  "weighted_f1": 0.712122684927446,
+  "per_class": {
+    "Analysis": {
+      "precision": 0.0022522522522522522,
+      "recall": 0.008862629246676515,
+      "f1_score": 0.0035917390002993114,
+      "support": 677
+    },
+    "Backdoor": {
+      "precision": 0.059486309668039736,
+      "recall": 0.8421955403087479,
+      "f1_score": 0.1111236845083173,
+      "support": 583
+    },
+    "DoS": {
+      "precision": 0.37721021611001965,
+      "recall": 0.09391049156272928,
+      "f1_score": 0.1503818288623458,
+      "support": 4089
+    },
+    "Exploits": {
+      "precision": 0.8416939036521245,
+      "recall": 0.5320697089471793,
+      "f1_score": 0.6519896527051572,
+      "support": 11132
+    },
+    "Fuzzers": {
+      "precision": 0.2649551189504739,
+      "recall": 0.6963048498845266,
+      "f1_score": 0.38384940662938205,
+      "support": 6062
+    },
+    "Generic": {
+      "precision": 0.9996145162178534,
+      "recall": 0.9618992104287001,
+      "f1_score": 0.9803942749122333,
+      "support": 18871
+    },
+    "Normal": {
+      "precision": 0.9949173496954988,
+      "recall": 0.5872432432432433,
+      "f1_score": 0.7385577593093017,
+      "support": 37000
+    },
+    "Reconnaissance": {
+      "precision": 0.5976871576384662,
+      "recall": 0.8426773455377574,
+      "f1_score": 0.699347181008902,
+      "support": 3496
+    },
+    "Shellcode": {
+      "precision": 0.12364512244078683,
+      "recall": 0.8148148148148148,
+      "f1_score": 0.21470895782502614,
+      "support": 378
+    },
+    "Worms": {
+      "precision": 0.6,
+      "recall": 0.13636363636363635,
+      "f1_score": 0.2222222222222222,
+      "support": 44
+    }
+  }
+}

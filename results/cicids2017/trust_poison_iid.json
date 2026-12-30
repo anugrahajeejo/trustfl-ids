@@ -1,0 +1,242 @@
+{
+  "dataset": "CIC-IDS2017 recovered CSV sample",
+  "method": "Reputation-Based Federated Averaging",
+  "experiment": "poison",
+  "partition": "iid",
+  "num_clients": 3,
+  "num_rounds": 10,
+  "trust_formula": "0.5 * F1 + 0.5 * attack_recall",
+  "trust_smoothing": 0.7,
+  "round_history": [
+    {
+      "round": 1,
+      "clients": {
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9872829955102269,
+          "smoothed_trust": 0.996184898653068,
+          "aggregation_weight": 0.36956722943156517
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.986987977438364,
+          "smoothed_trust": 0.9960963932315091,
+          "aggregation_weight": 0.3695343954632131
+        },
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.01089049625278199,
+          "smoothed_trust": 0.7032671488758345,
+          "aggregation_weight": 0.2608983751052217
+        }
+      }
+    },
+    {
+      "round": 2,
+      "clients": {
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9895203406476385,
+          "smoothed_trust": 0.9941855312514392,
+          "aggregation_weight": 0.400057597654081
+        },
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.014985470586364845,
+          "smoothed_trust": 0.4967826453889936,
+          "aggregation_weight": 0.19990287632612605
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.9895771535427025,
+          "smoothed_trust": 0.9941406213248671,
+          "aggregation_weight": 0.4000395260197929
+        }
+      }
+    },
+    {
+      "round": 3,
+      "clients": {
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.9897196823047498,
+          "smoothed_trust": 0.9928143396188319,
+          "aggregation_weight": 0.4245701944075744
+        },
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.016196324277769222,
+          "smoothed_trust": 0.3526067490556263,
+          "aggregation_weight": 0.15078898749293343
+        },
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9901653802790127,
+          "smoothed_trust": 0.9929794859597112,
+          "aggregation_weight": 0.42464081809949217
+        }
+      }
+    },
+    {
+      "round": 4,
+      "clients": {
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.017462744428719097,
+          "smoothed_trust": 0.2520635476675541,
+          "aggregation_weight": 0.1127851402107912
+        },
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9914478783944276,
+          "smoothed_trust": 0.992520003690126,
+          "aggregation_weight": 0.44410285470233457
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.9844517611577408,
+          "smoothed_trust": 0.9903055660805046,
+          "aggregation_weight": 0.44311200508687415
+        }
+      }
+    },
+    {
+      "round": 5,
+      "clients": {
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.017386685494887734,
+          "smoothed_trust": 0.1816604890157542,
+          "aggregation_weight": 0.08387904747402723
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.9946043877263503,
+          "smoothed_trust": 0.9915952125742583,
+          "aggregation_weight": 0.4578570327381039
+        },
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9923747264224666,
+          "smoothed_trust": 0.9924764205098282,
+          "aggregation_weight": 0.4582639197878688
+        }
+      }
+    },
+    {
+      "round": 6,
+      "clients": {
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.018450938475817732,
+          "smoothed_trust": 0.13269762385377326,
+          "aggregation_weight": 0.06266655474850745
+        },
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.993345860921829,
+          "smoothed_trust": 0.9927372526334284,
+          "aggregation_weight": 0.4688235821144622
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.9931876722559547,
+          "smoothed_trust": 0.9920729504787671,
+          "aggregation_weight": 0.46850986313703036
+        }
+      }
+    },
+    {
+      "round": 7,
+      "clients": {
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9927417022399606,
+          "smoothed_trust": 0.992738587515388,
+          "aggregation_weight": 0.47649326877563736
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.993153982396643,
+          "smoothed_trust": 0.9923972600541298,
+          "aggregation_weight": 0.4763294389016069
+        },
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.018008763148702513,
+          "smoothed_trust": 0.09829096564225204,
+          "aggregation_weight": 0.04717729232275572
+        }
+      }
+    },
+    {
+      "round": 8,
+      "clients": {
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9925910842242445,
+          "smoothed_trust": 0.992694336528045,
+          "aggregation_weight": 0.4818784936321452
+        },
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.01802093894456771,
+          "smoothed_trust": 0.07420995763294674,
+          "aggregation_weight": 0.03602315332049118
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.9948972537582108,
+          "smoothed_trust": 0.993147258165354,
+          "aggregation_weight": 0.48209835304736376
+        }
+      }
+    },
+    {
+      "round": 9,
+      "clients": {
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.018185057354400815,
+          "smoothed_trust": 0.057402487549382965,
+          "aggregation_weight": 0.028079304065160595
+        },
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9943582073269677,
+          "smoothed_trust": 0.9931934977677217,
+          "aggregation_weight": 0.48583852698593744
+        },
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.9949616373538687,
+          "smoothed_trust": 0.9936915719219084,
+          "aggregation_weight": 0.486082168948902
+        }
+      }
+    },
+    {
+      "round": 10,
+      "clients": {
+        "1": {
+          "num_examples": 176758,
+          "validation_trust": 0.992156255584896,
+          "smoothed_trust": 0.9932309770208045,
+          "aggregation_weight": 0.4889311729633564
+        },
+        "0": {
+          "num_examples": 176758,
+          "validation_trust": 0.9920032453356453,
+          "smoothed_trust": 0.9928364220380987,
+          "aggregation_weight": 0.48873694801975726
+        },
+        "2": {
+          "num_examples": 176757,
+          "validation_trust": 0.017280779953566056,
+          "smoothed_trust": 0.04536597527063789,
+          "aggregation_weight": 0.02233187901688625
+        }
+      }
+    }
+  ]
+}

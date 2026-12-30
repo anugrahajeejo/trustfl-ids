@@ -1,0 +1,24 @@
+{
+    "dataset": "CIC-IDS2017 recovered CSV sample",
+    "experiment": "poison_fedavg",
+    "method": "Standard FedAvg with one label-poisoning client",
+    "partition": "iid",
+    "num_clients": 3,
+    "malicious_client": 2,
+    "test_records": 147299,
+    "features": 69,
+    "accuracy": 0.9713711566269968,
+    "precision": 0.9812421418534132,
+    "recall": 0.9798018961108496,
+    "f1_score": 0.9805214901036975,
+    "confusion_matrix": [
+        [
+            36943,
+            2029
+        ],
+        [
+            2188,
+            106139
+        ]
+    ]
+}

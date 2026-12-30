@@ -22,3 +22,13 @@ data/
 
 desktop.ini
 src/partition_backup.py
+src/fl_common_backup.py
+src/fl_server_backup.py
+project_structure.txt
+
+# TLS private keys & local web build/store
+certs/*.key
+frontend/node_modules/
+frontend/dist/
+backend/local_store/
+

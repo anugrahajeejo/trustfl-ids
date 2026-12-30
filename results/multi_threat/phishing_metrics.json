@@ -1,0 +1,11 @@
+{
+  "module": "phishing_detection",
+  "source": "synthetic_demo_baseline",
+  "note": "Trained on synthetic demo URL corpus. Place a real CSV (columns: url,label) at data/phishing/phishing.csv and re-run to replace.",
+  "train_records": 1800,
+  "test_records": 600,
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0
+}

@@ -1,0 +1,23 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    flwr>=1.14.0 \
+    torch>=2.2.0 \
+    opacus>=1.5.0 \
+    scikit-learn>=1.5.0 \
+    numpy>=1.26.0 \
+    pandas>=2.2.0 \
+    cryptography>=44.0.0 \
+    pymongo>=4.8.0 \
+    joblib>=1.4.0
+
+COPY src /app/src
+COPY data /app/data
+COPY certs /app/certs
+COPY models /app/models
+COPY results /app/results
+
+ENV PYTHONPATH=/app/src
+CMD ["python", "src/trustfl_server.py", "--dataset", "nslkdd", "--partition", "iid", "--defense", "trust_isolate", "--experiment", "docker_tls_dp_trust", "--rounds", "6", "--server-address", "0.0.0.0:8085", "--dp", "--tls"]

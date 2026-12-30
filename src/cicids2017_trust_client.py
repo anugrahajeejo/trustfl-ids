@@ -3,6 +3,7 @@ import argparse
 
 import flwr as fl
 import torch
+from torch.utils.data import DataLoader, TensorDataset
 
 from cicids2017_trust_common import (
     create_model,
@@ -50,8 +51,6 @@ class CICTrustClient(fl.client.NumPyClient):
             for X, y in self.loader:
                 poisoned_y = 1.0 - y
                 poisoned_batches.append((X, poisoned_y))
-
-            from torch.utils.data import DataLoader, TensorDataset
 
             X_all = torch.cat(
                 [batch[0] for batch in poisoned_batches]
@@ -103,6 +102,7 @@ class CICTrustClient(fl.client.NumPyClient):
             get_parameters(self.model),
             self.num_examples,
             {
+                "client_id": int(self.client_id),
                 "train_loss": float(loss),
                 "poisoned": bool(self.poison),
             },
@@ -144,7 +144,9 @@ def main():
     args = parser.parse_args()
 
     if args.poison and args.client_id != 2:
-        parser.error("--poison is permitted only for Client 2")
+        parser.error(
+            "--poison is permitted only for Client 2"
+        )
 
     torch.manual_seed(42 + args.client_id)
 

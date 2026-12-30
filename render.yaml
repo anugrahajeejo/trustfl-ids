@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: trustfl-ids-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB_NAME
+        value: trustfl_ids
+    healthCheckPath: /api/health

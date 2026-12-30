@@ -1,0 +1,51 @@
+{
+  "dataset": "nslkdd",
+  "dataset_display": "NSL-KDD",
+  "source": "real_public_dataset",
+  "num_classes": 5,
+  "class_names": [
+    "Normal",
+    "DoS",
+    "Probe",
+    "R2L",
+    "U2R"
+  ],
+  "input_features": 122,
+  "train_records": 125973,
+  "test_records": 22544,
+  "accuracy": 0.772444996451384,
+  "macro_f1": 0.6168602427899029,
+  "weighted_f1": 0.7442864129121678,
+  "per_class": {
+    "Normal": {
+      "precision": 0.6858940347153794,
+      "recall": 0.9318298836371125,
+      "f1_score": 0.7901676563045756,
+      "support": 9711
+    },
+    "DoS": {
+      "precision": 0.9140579710144927,
+      "recall": 0.8456690801823545,
+      "f1_score": 0.8785346148488647,
+      "support": 7458
+    },
+    "Probe": {
+      "precision": 0.8167860798362334,
+      "recall": 0.6592317224287485,
+      "f1_score": 0.7296,
+      "support": 2421
+    },
+    "R2L": {
+      "precision": 0.9565217391304348,
+      "recall": 0.15240734326290267,
+      "f1_score": 0.26292201971915147,
+      "support": 2887
+    },
+    "U2R": {
+      "precision": 0.5945945945945946,
+      "recall": 0.3283582089552239,
+      "f1_score": 0.4230769230769231,
+      "support": 67
+    }
+  }
+}

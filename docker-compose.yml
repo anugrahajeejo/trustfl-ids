@@ -1,0 +1,89 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: trustfl-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: trustfl-backend
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB_NAME=trustfl_ids
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./results:/app/results
+      - ./models:/app/models
+      - ./certs:/app/certs:ro
+    depends_on:
+      - mongodb
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: trustfl-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  fl-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.fl
+    container_name: trustfl-fl-server
+    profiles: ["federated"]
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB_NAME=trustfl_ids
+    volumes:
+      - ./results:/app/results
+      - ./models:/app/models
+    command: >
+      python src/trustfl_server.py
+      --dataset nslkdd --partition iid --defense trust_isolate
+      --experiment docker_nslkdd_tls_dp_trust --rounds 6
+      --server-address 0.0.0.0:8085 --dp --tls
+    depends_on:
+      - mongodb
+
+  fl-client-0:
+    build: { context: ., dockerfile: Dockerfile.fl }
+    profiles: ["federated"]
+    command: >
+      python src/trustfl_client.py
+      --dataset nslkdd --client-id 0 --partition iid
+      --server-address fl-server:8085 --dp --tls
+    depends_on: [fl-server]
+
+  fl-client-1:
+    build: { context: ., dockerfile: Dockerfile.fl }
+    profiles: ["federated"]
+    command: >
+      python src/trustfl_client.py
+      --dataset nslkdd --client-id 1 --partition iid
+      --server-address fl-server:8085 --dp --tls
+    depends_on: [fl-server]
+
+  fl-client-2:
+    build: { context: ., dockerfile: Dockerfile.fl }
+    profiles: ["federated"]
+    command: >
+      python src/trustfl_client.py
+      --dataset nslkdd --client-id 2 --partition iid
+      --server-address fl-server:8085 --dp --tls
+      --attack label_flip --attack-start-round 2
+    depends_on: [fl-server]
+
+volumes:
+  mongo_data:

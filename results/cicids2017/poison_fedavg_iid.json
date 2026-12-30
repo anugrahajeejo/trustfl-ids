@@ -1,0 +1,12 @@
+{
+    "dataset": "CIC-IDS2017 recovered CSV sample",
+    "experiment": "poison_fedavg",
+    "method": "FedAvg with one label-poisoning client",
+    "partition": "iid",
+    "num_clients": 3,
+    "num_rounds": 10,
+    "malicious_client": 2,
+    "poisoning_method": "Binary label flipping",
+    "losses_distributed": [],
+    "metrics_distributed": {}
+}

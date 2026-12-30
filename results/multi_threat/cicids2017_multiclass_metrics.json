@@ -1,0 +1,58 @@
+{
+  "dataset": "cicids2017",
+  "dataset_display": "CIC-IDS2017",
+  "source": "real_public_dataset",
+  "num_classes": 6,
+  "class_names": [
+    "Benign",
+    "Botnet",
+    "DDoS",
+    "DoS",
+    "Infiltration_Other",
+    "PortScan"
+  ],
+  "input_features": 78,
+  "train_records": 97610,
+  "test_records": 24403,
+  "accuracy": 0.9786501659632012,
+  "macro_f1": 0.8747269789398507,
+  "weighted_f1": 0.9788272354727842,
+  "per_class": {
+    "Benign": {
+      "precision": 0.9938782859200577,
+      "recall": 0.92,
+      "f1_score": 0.9555132421672148,
+      "support": 6000
+    },
+    "Botnet": {
+      "precision": 0.7291280148423006,
+      "recall": 1.0,
+      "f1_score": 0.8433476394849786,
+      "support": 393
+    },
+    "DDoS": {
+      "precision": 0.9805428384565075,
+      "recall": 0.9995,
+      "f1_score": 0.9899306701881809,
+      "support": 6000
+    },
+    "DoS": {
+      "precision": 0.9843544137022397,
+      "recall": 0.9961666666666666,
+      "f1_score": 0.9902253147779987,
+      "support": 6000
+    },
+    "Infiltration_Other": {
+      "precision": 0.4,
+      "recall": 0.6,
+      "f1_score": 0.48,
+      "support": 10
+    },
+    "PortScan": {
+      "precision": 0.9806779105943999,
+      "recall": 0.9981666666666666,
+      "f1_score": 0.9893450070207318,
+      "support": 6000
+    }
+  }
+}

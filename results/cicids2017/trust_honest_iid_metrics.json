@@ -1,0 +1,22 @@
+{
+    "dataset": "CIC-IDS2017 recovered CSV sample",
+    "method": "Reputation-Based Trust Aggregation",
+    "experiment": "honest",
+    "partition": "iid",
+    "test_records": 147299,
+    "features": 69,
+    "accuracy": 0.9882076592509114,
+    "precision": 0.9874780477096444,
+    "recall": 0.9966028783221172,
+    "f1_score": 0.9920194803703108,
+    "confusion_matrix": [
+        [
+            37603,
+            1369
+        ],
+        [
+            368,
+            107959
+        ]
+    ]
+}

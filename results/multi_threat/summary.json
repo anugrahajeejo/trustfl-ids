@@ -1,0 +1,197 @@
+{
+  "nslkdd": {
+    "dataset": "nslkdd",
+    "dataset_display": "NSL-KDD",
+    "source": "real_public_dataset",
+    "num_classes": 5,
+    "class_names": [
+      "Normal",
+      "DoS",
+      "Probe",
+      "R2L",
+      "U2R"
+    ],
+    "input_features": 122,
+    "train_records": 125973,
+    "test_records": 22544,
+    "accuracy": 0.772444996451384,
+    "macro_f1": 0.6168602427899029,
+    "weighted_f1": 0.7442864129121678,
+    "per_class": {
+      "Normal": {
+        "precision": 0.6858940347153794,
+        "recall": 0.9318298836371125,
+        "f1_score": 0.7901676563045756,
+        "support": 9711
+      },
+      "DoS": {
+        "precision": 0.9140579710144927,
+        "recall": 0.8456690801823545,
+        "f1_score": 0.8785346148488647,
+        "support": 7458
+      },
+      "Probe": {
+        "precision": 0.8167860798362334,
+        "recall": 0.6592317224287485,
+        "f1_score": 0.7296,
+        "support": 2421
+      },
+      "R2L": {
+        "precision": 0.9565217391304348,
+        "recall": 0.15240734326290267,
+        "f1_score": 0.26292201971915147,
+        "support": 2887
+      },
+      "U2R": {
+        "precision": 0.5945945945945946,
+        "recall": 0.3283582089552239,
+        "f1_score": 0.4230769230769231,
+        "support": 67
+      }
+    }
+  },
+  "unsw_nb15": {
+    "dataset": "unsw_nb15",
+    "dataset_display": "UNSW-NB15",
+    "source": "real_public_dataset",
+    "num_classes": 10,
+    "class_names": [
+      "Analysis",
+      "Backdoor",
+      "DoS",
+      "Exploits",
+      "Fuzzers",
+      "Generic",
+      "Normal",
+      "Reconnaissance",
+      "Shellcode",
+      "Worms"
+    ],
+    "input_features": 194,
+    "train_records": 175341,
+    "test_records": 82332,
+    "accuracy": 0.6578851479376184,
+    "macro_f1": 0.41561667069831876,
+    "weighted_f1": 0.712122684927446,
+    "per_class": {
+      "Analysis": {
+        "precision": 0.0022522522522522522,
+        "recall": 0.008862629246676515,
+        "f1_score": 0.0035917390002993114,
+        "support": 677
+      },
+      "Backdoor": {
+        "precision": 0.059486309668039736,
+        "recall": 0.8421955403087479,
+        "f1_score": 0.1111236845083173,
+        "support": 583
+      },
+      "DoS": {
+        "precision": 0.37721021611001965,
+        "recall": 0.09391049156272928,
+        "f1_score": 0.1503818288623458,
+        "support": 4089
+      },
+      "Exploits": {
+        "precision": 0.8416939036521245,
+        "recall": 0.5320697089471793,
+        "f1_score": 0.6519896527051572,
+        "support": 11132
+      },
+      "Fuzzers": {
+        "precision": 0.2649551189504739,
+        "recall": 0.6963048498845266,
+        "f1_score": 0.38384940662938205,
+        "support": 6062
+      },
+      "Generic": {
+        "precision": 0.9996145162178534,
+        "recall": 0.9618992104287001,
+        "f1_score": 0.9803942749122333,
+        "support": 18871
+      },
+      "Normal": {
+        "precision": 0.9949173496954988,
+        "recall": 0.5872432432432433,
+        "f1_score": 0.7385577593093017,
+        "support": 37000
+      },
+      "Reconnaissance": {
+        "precision": 0.5976871576384662,
+        "recall": 0.8426773455377574,
+        "f1_score": 0.699347181008902,
+        "support": 3496
+      },
+      "Shellcode": {
+        "precision": 0.12364512244078683,
+        "recall": 0.8148148148148148,
+        "f1_score": 0.21470895782502614,
+        "support": 378
+      },
+      "Worms": {
+        "precision": 0.6,
+        "recall": 0.13636363636363635,
+        "f1_score": 0.2222222222222222,
+        "support": 44
+      }
+    }
+  },
+  "cicids2017": {
+    "dataset": "cicids2017",
+    "dataset_display": "CIC-IDS2017",
+    "source": "real_public_dataset",
+    "num_classes": 6,
+    "class_names": [
+      "Benign",
+      "Botnet",
+      "DDoS",
+      "DoS",
+      "Infiltration_Other",
+      "PortScan"
+    ],
+    "input_features": 78,
+    "train_records": 97610,
+    "test_records": 24403,
+    "accuracy": 0.9786501659632012,
+    "macro_f1": 0.8747269789398507,
+    "weighted_f1": 0.9788272354727842,
+    "per_class": {
+      "Benign": {
+        "precision": 0.9938782859200577,
+        "recall": 0.92,
+        "f1_score": 0.9555132421672148,
+        "support": 6000
+      },
+      "Botnet": {
+        "precision": 0.7291280148423006,
+        "recall": 1.0,
+        "f1_score": 0.8433476394849786,
+        "support": 393
+      },
+      "DDoS": {
+        "precision": 0.9805428384565075,
+        "recall": 0.9995,
+        "f1_score": 0.9899306701881809,
+        "support": 6000
+      },
+      "DoS": {
+        "precision": 0.9843544137022397,
+        "recall": 0.9961666666666666,
+        "f1_score": 0.9902253147779987,
+        "support": 6000
+      },
+      "Infiltration_Other": {
+        "precision": 0.4,
+        "recall": 0.6,
+        "f1_score": 0.48,
+        "support": 10
+      },
+      "PortScan": {
+        "precision": 0.9806779105943999,
+        "recall": 0.9981666666666666,
+        "f1_score": 0.9893450070207318,
+        "support": 6000
+      }
+    }
+  }
+}
