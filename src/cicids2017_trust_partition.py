@@ -2,7 +2,6 @@
 from pathlib import Path
 
 import numpy as np
-from sklearn.model_selection import train_test_split
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data" / "cicids2017" / "processed"
@@ -17,22 +16,14 @@ DIRICHLET_ALPHA = 0.5
 
 
 def create_iid_partition(y):
-    indices = np.arange(len(y))
-
-    client_indices = train_test_split(
-        indices,
-        test_size=0.0,
-        random_state=RANDOM_STATE,
-    ) if False else None
-
     rng = np.random.default_rng(RANDOM_STATE)
+
+    indices = np.arange(len(y))
     rng.shuffle(indices)
 
-    partitions = np.array_split(indices, NUM_CLIENTS)
-
     return [
-        np.asarray(partition, dtype=np.int64)
-        for partition in partitions
+        np.asarray(part, dtype=np.int64)
+        for part in np.array_split(indices, NUM_CLIENTS)
     ]
 
 
@@ -48,10 +39,7 @@ def create_non_iid_partition(y):
             np.full(NUM_CLIENTS, DIRICHLET_ALPHA)
         )
 
-        counts = (
-            proportions * len(label_indices)
-        ).astype(int)
-
+        counts = (proportions * len(label_indices)).astype(int)
         counts[-1] = len(label_indices) - counts[:-1].sum()
 
         start = 0
@@ -73,12 +61,29 @@ def create_non_iid_partition(y):
 
 
 def save_partition(path, partitions, y, name):
+    if path.exists():
+        raise FileExistsError(
+            f"Refusing to overwrite existing partition: {path}"
+        )
+
+    if any(len(indices) == 0 for indices in partitions):
+        raise ValueError(f"{name} contains an empty client partition.")
+
+    combined = np.concatenate(partitions)
+
+    if len(combined) != len(y):
+        raise ValueError(f"{name} does not contain all training records.")
+
+    if len(np.unique(combined)) != len(y):
+        raise ValueError(f"{name} contains duplicate or missing indices.")
+
     np.savez_compressed(
         path,
         client_indices=np.array(partitions, dtype=object),
     )
 
     print(f"\n{name} partition:")
+
     for client_id, indices in enumerate(partitions):
         attack_rate = float(np.mean(y[indices] == 1))
 
@@ -100,11 +105,14 @@ def main():
     with np.load(TRAIN_PATH) as data:
         y = data["y"].astype(np.int64)
 
-    iid_partitions = create_iid_partition(y)
-    non_iid_partitions = create_non_iid_partition(y)
+    print(f"Trust training records: {len(y):,}")
+    print(f"Number of clients: {NUM_CLIENTS}")
 
-    save_partition(IID_PATH, iid_partitions, y, "IID")
-    save_partition(NON_IID_PATH, non_iid_partitions, y, "Non-IID")
+    iid = create_iid_partition(y)
+    non_iid = create_non_iid_partition(y)
+
+    save_partition(IID_PATH, iid, y, "IID")
+    save_partition(NON_IID_PATH, non_iid, y, "Non-IID")
 
 
 if __name__ == "__main__":

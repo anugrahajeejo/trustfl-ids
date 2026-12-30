@@ -1,0 +1,10 @@
+{
+  "dataset": "CIC-IDS2017 recovered CSV sample",
+  "experiment": "recovered_csv_v1",
+  "method": "FedAvg",
+  "partition": "iid",
+  "num_clients": 3,
+  "num_rounds": 10,
+  "losses_distributed": [],
+  "metrics_distributed": {}
+}

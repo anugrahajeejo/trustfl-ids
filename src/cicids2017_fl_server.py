@@ -1,7 +1,7 @@
 
 import argparse
-import json
 from pathlib import Path
+import json
 
 import flwr as fl
 import torch
@@ -16,11 +16,13 @@ from cicids2017_fl_common import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
 MODEL_DIR = ROOT / "models" / "cicids2017"
 RESULTS_DIR = ROOT / "results" / "cicids2017"
 
 NUM_CLIENTS = 3
 NUM_ROUNDS = 10
+EXPERIMENT = "recovered_csv_v1"
 
 
 class SavingFedAvg(FedAvg):
@@ -67,6 +69,23 @@ def main():
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
+    model_path = (
+        MODEL_DIR /
+        f"fedavg_{EXPERIMENT}_{args.partition}.pt"
+    )
+
+    history_path = (
+        RESULTS_DIR /
+        f"fedavg_{EXPERIMENT}_{args.partition}.json"
+    )
+
+    # Protect previous experiment results.
+    if model_path.exists() or history_path.exists():
+        raise FileExistsError(
+            "Output already exists. "
+            "Choose a new experiment identifier before proceeding."
+        )
+
     torch.manual_seed(42)
 
     initial_model = create_model()
@@ -83,10 +102,11 @@ def main():
     )
 
     print(
-        f"Starting CIC-IDS2017 FedAvg: "
-        f"{NUM_CLIENTS} clients, "
-        f"{args.rounds} rounds, "
-        f"partition={args.partition}",
+        f"Starting CIC-IDS2017 FedAvg\n"
+        f"Experiment: {EXPERIMENT}\n"
+        f"Clients: {NUM_CLIENTS}\n"
+        f"Rounds: {args.rounds}\n"
+        f"Partition: {args.partition}",
         flush=True,
     )
 
@@ -109,14 +129,11 @@ def main():
     final_model = create_model()
     set_parameters(final_model, final_arrays)
 
-    model_path = (
-        MODEL_DIR / f"fedavg_{args.partition}.pt"
-    )
-
     torch.save(final_model.state_dict(), model_path)
 
     metrics = {
-        "dataset": "CIC-IDS2017",
+        "dataset": "CIC-IDS2017 recovered CSV sample",
+        "experiment": EXPERIMENT,
         "method": "FedAvg",
         "partition": args.partition,
         "num_clients": NUM_CLIENTS,
@@ -124,10 +141,6 @@ def main():
         "losses_distributed": history.losses_distributed,
         "metrics_distributed": history.metrics_distributed,
     }
-
-    history_path = (
-        RESULTS_DIR / f"fedavg_history_{args.partition}.json"
-    )
 
     with open(history_path, "w", encoding="utf-8") as file:
         json.dump(metrics, file, indent=2, default=str)

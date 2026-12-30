@@ -1,9 +1,11 @@
 
+import argparse
 import json
 from pathlib import Path
 
 import numpy as np
 import torch
+
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -15,40 +17,64 @@ from sklearn.metrics import (
 
 from cicids2017_fl_common import create_model
 
+
 ROOT = Path(__file__).resolve().parent.parent
-
-# Load the Non-IID federated model
-MODEL_PATH = ROOT / "models" / "cicids2017" / "fedavg_non_iid.pt"
-
-TEST_PATH = ROOT / "data" / "cicids2017" / "processed" / "test.npz"
-
-# Save Non-IID results separately
-OUTPUT_PATH = ROOT / "results" / "cicids2017" / "fedavg_non_iid_metrics.json"
+EXPERIMENT = "recovered_csv_v1"
 
 
 def main():
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
-
-    if not TEST_PATH.exists():
-        raise FileNotFoundError(f"Test dataset not found: {TEST_PATH}")
-
-    # Load test dataset
-    data = np.load(TEST_PATH)
-    X_test = data["X"].astype(np.float32)
-    y_test = data["y"].astype(np.int64)
-
-    # Load trained global model
-    model = create_model()
-    state_dict = torch.load(
-        MODEL_PATH,
-        map_location="cpu",
-        weights_only=True,
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--partition",
+        choices=["iid", "non_iid"],
+        required=True
     )
+    args = parser.parse_args()
+
+    partition = args.partition
+
+    model_path = (
+        ROOT / "models" / "cicids2017" /
+        f"fedavg_{EXPERIMENT}_{partition}.pt"
+    )
+
+    test_path = (
+        ROOT / "data" / "cicids2017" / "processed" / "test.npz"
+    )
+
+    output_path = (
+        ROOT / "results" / "cicids2017" /
+        f"fedavg_{EXPERIMENT}_{partition}_metrics.json"
+    )
+
+    if not model_path.exists():
+        raise FileNotFoundError(f"Model not found: {model_path}")
+
+    if not test_path.exists():
+        raise FileNotFoundError(f"Test dataset not found: {test_path}")
+
+    if output_path.exists():
+        raise FileExistsError(
+            f"Metrics file already exists. Will not overwrite: {output_path}"
+        )
+
+    print(f"Evaluating CIC-IDS2017 {partition.upper()} FedAvg model...")
+
+    with np.load(test_path) as data:
+        X_test = data["X"].astype(np.float32)
+        y_test = data["y"].astype(np.int64)
+
+    model = create_model()
+
+    state_dict = torch.load(
+        model_path,
+        map_location="cpu",
+        weights_only=True
+    )
+
     model.load_state_dict(state_dict)
     model.eval()
 
-    # Generate predictions in batches to avoid excessive memory use
     predictions = []
     batch_size = 4096
 
@@ -57,8 +83,10 @@ def main():
             X_batch = torch.from_numpy(
                 X_test[start:start + batch_size]
             )
+
             logits = model(X_batch)
             probabilities = torch.sigmoid(logits)
+
             batch_predictions = (
                 probabilities >= 0.5
             ).int().numpy()
@@ -67,43 +95,31 @@ def main():
 
     y_pred = np.asarray(predictions, dtype=np.int64)
 
-    # Calculate evaluation metrics
     accuracy = accuracy_score(y_test, y_pred)
     precision = precision_score(y_test, y_pred, zero_division=0)
     recall = recall_score(y_test, y_pred, zero_division=0)
     f1 = f1_score(y_test, y_pred, zero_division=0)
+    cm = confusion_matrix(y_test, y_pred)
 
-    cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
+    print("\n========== EVALUATION RESULTS ==========")
+    print(f"Partition : {partition}")
+    print(f"Test records: {len(y_test)}")
+    print(f"Accuracy  : {accuracy:.4f}")
+    print(f"Precision : {precision:.4f}")
+    print(f"Recall    : {recall:.4f}")
+    print(f"F1-score  : {f1:.4f}")
 
-    print("\n===== CIC-IDS2017 Non-IID FedAvg Evaluation =====")
-    print(f"Test records: {len(y_test):,}")
-    print(f"Features: {X_test.shape[1]}")
-    print(f"Accuracy:  {accuracy:.4f}")
-    print(f"Precision: {precision:.4f}")
-    print(f"Recall:    {recall:.4f}")
-    print(f"F1-score:  {f1:.4f}")
-
-    print("\nConfusion matrix (rows=actual, columns=predicted):")
+    print("\nConfusion Matrix:")
     print(cm)
 
-    print("\nClassification report:")
-    print(
-        classification_report(
-            y_test,
-            y_pred,
-            labels=[0, 1],
-            target_names=["Benign", "Attack"],
-            zero_division=0,
-        )
-    )
-
-    # Save results
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    print("\nClassification Report:")
+    print(classification_report(y_test, y_pred, zero_division=0))
 
     results = {
-        "dataset": "CIC-IDS2017",
+        "dataset": "CIC-IDS2017 recovered CSV sample",
+        "experiment": EXPERIMENT,
         "method": "FedAvg",
-        "partition": "non_iid",
+        "partition": partition,
         "test_records": int(len(y_test)),
         "features": int(X_test.shape[1]),
         "accuracy": float(accuracy),
@@ -113,12 +129,13 @@ def main():
         "confusion_matrix": cm.tolist(),
     }
 
-    OUTPUT_PATH.write_text(
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
         json.dumps(results, indent=4),
-        encoding="utf-8",
+        encoding="utf-8"
     )
 
-    print(f"\nMetrics saved to: {OUTPUT_PATH}")
+    print(f"\nMetrics saved to: {output_path}")
 
 
 if __name__ == "__main__":

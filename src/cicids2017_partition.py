@@ -1,10 +1,8 @@
-
 from pathlib import Path
 
 import numpy as np
 
 
-# Project paths
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "cicids2017" / "processed"
 
@@ -15,47 +13,42 @@ DIRICHLET_ALPHA = 0.5
 SEED = 42
 
 
-def load_training_data():
-    data = np.load(TRAIN_FILE)
+def load_training_labels():
+    with np.load(TRAIN_FILE) as data:
+        y = data["y"].astype(np.int64).copy()
 
-    X = data["X"].astype(np.float32)
-    y = data["y"].astype(np.int64).reshape(-1)
+    print("Training labels loaded.")
+    print("Total records:", len(y))
+    print("Benign:", np.sum(y == 0))
+    print("Attacks:", np.sum(y == 1))
 
-    print("Training data loaded")
-    print("Features:", X.shape)
-    print("Labels:", y.shape)
-    print("Classes:", np.unique(y))
-
-    return X, y
+    return y
 
 
-def create_iid_partitions(y, num_clients, rng):
-    """Randomly distribute records among clients."""
+def create_iid_partitions(y, rng):
     indices = rng.permutation(len(y))
-    partitions = np.array_split(indices, num_clients)
+    partitions = np.array_split(indices, NUM_CLIENTS)
 
-    return [part.astype(np.int64) for part in partitions]
+    return [
+        np.asarray(part, dtype=np.int64)
+        for part in partitions
+    ]
 
 
-def create_non_iid_partitions(
-    y, num_clients, alpha, rng
-):
-    """Create label-skewed partitions using a Dirichlet distribution."""
-    partitions = [[] for _ in range(num_clients)]
+def create_non_iid_partitions(y, rng):
+    partitions = [[] for _ in range(NUM_CLIENTS)]
 
     for label in np.unique(y):
         label_indices = np.where(y == label)[0]
         rng.shuffle(label_indices)
 
         proportions = rng.dirichlet(
-            np.full(num_clients, alpha)
+            np.full(NUM_CLIENTS, DIRICHLET_ALPHA)
         )
 
-        # Avoid assigning every example of a class to one client
-        # when possible, so each client can train on both classes.
         while np.any(proportions * len(label_indices) < 1):
             proportions = rng.dirichlet(
-                np.full(num_clients, alpha)
+                np.full(NUM_CLIENTS, DIRICHLET_ALPHA)
             )
 
         split_points = (
@@ -66,99 +59,85 @@ def create_non_iid_partitions(
             label_indices, split_points
         )
 
-        for client_id, client_indices in enumerate(client_splits):
-            partitions[client_id].extend(
-                client_indices.tolist()
-            )
+        for client_id, indices in enumerate(client_splits):
+            partitions[client_id].extend(indices.tolist())
 
     result = []
 
-    for client_indices in partitions:
-        rng.shuffle(client_indices)
-        result.append(
-            np.asarray(client_indices, dtype=np.int64)
-        )
+    for indices in partitions:
+        indices = np.asarray(indices, dtype=np.int64)
+        rng.shuffle(indices)
+        result.append(indices)
 
     return result
-
-
-def save_partitions(X, y, partitions, filename):
-    output = DATA_DIR / filename
-
-    partition_arrays = [
-        np.asarray(indices, dtype=np.int64)
-        for indices in partitions
-    ]
-
-    np.savez_compressed(
-        output,
-        X=X,
-        y=y,
-        client_indices=np.array(
-            partition_arrays, dtype=object
-        ),
-    )
-
-    print(f"\nSaved: {output}")
-
-    for client_id, indices in enumerate(partition_arrays):
-        client_labels = y[indices]
-        attack_rate = np.mean(client_labels == 1)
-
-        print(
-            f"Client {client_id + 1}: "
-            f"{len(indices):,} records | "
-            f"Benign: {np.sum(client_labels == 0):,} | "
-            f"Attack: {np.sum(client_labels == 1):,} | "
-            f"Attack rate: {attack_rate:.2%}"
-        )
 
 
 def validate_partitions(partitions, total_records):
     all_indices = np.concatenate(partitions)
 
-    assert len(all_indices) == total_records, (
-        "Some records are missing or duplicated."
-    )
-
-    assert len(np.unique(all_indices)) == total_records, (
-        "Some records appear in multiple clients."
-    )
+    assert len(all_indices) == total_records
+    assert len(np.unique(all_indices)) == total_records
 
     assert np.array_equal(
         np.sort(all_indices),
         np.arange(total_records),
-    ), "Partition indices are incomplete."
+    )
 
     print("Partition integrity check passed.")
 
 
+def save_partitions(partitions, y, filename):
+    output = DATA_DIR / filename
+
+    np.savez_compressed(
+        output,
+        client_indices=np.array(partitions, dtype=object),
+    )
+
+    print(f"\nSaved: {output}")
+
+    for client_id, indices in enumerate(partitions):
+        labels = y[indices]
+
+        benign = np.sum(labels == 0)
+        attacks = np.sum(labels == 1)
+        attack_rate = np.mean(labels == 1)
+
+        print(
+            f"Client {client_id}: "
+            f"{len(indices):,} records | "
+            f"Benign: {benign:,} | "
+            f"Attacks: {attacks:,} | "
+            f"Attack rate: {attack_rate:.2%}"
+        )
+
+
 def main():
     rng = np.random.default_rng(SEED)
-    X, y = load_training_data()
 
-    iid = create_iid_partitions(
-        y, NUM_CLIENTS, rng
-    )
+    y = load_training_labels()
+
+    print("\n========== CREATING IID PARTITIONS ==========")
+
+    iid = create_iid_partitions(y, rng)
 
     validate_partitions(iid, len(y))
 
     save_partitions(
-        X, y, iid, "partition_iid.npz"
+        iid, y, "partition_iid.npz"
     )
 
-    non_iid = create_non_iid_partitions(
-        y,
-        NUM_CLIENTS,
-        DIRICHLET_ALPHA,
-        rng,
-    )
+    print("\n========== CREATING NON-IID PARTITIONS ==========")
+
+    non_iid = create_non_iid_partitions(y, rng)
 
     validate_partitions(non_iid, len(y))
 
     save_partitions(
-        X, y, non_iid, "partition_non_iid.npz"
+        non_iid, y, "partition_non_iid.npz"
     )
+
+    print("\nAll partitions created successfully.")
 
 
 if __name__ == "__main__":
