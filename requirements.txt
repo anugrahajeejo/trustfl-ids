@@ -22,7 +22,7 @@ matplotlib==3.9.4
 mdurl==0.1.2
 numpy==2.0.2
 opacus>=1.5.0
-packaging==26.3
+packaging>=24.0,<26.0
 pandas==2.3.3
 pathspec>=1.0.4,<2.0.0
 pillow==11.3.0
