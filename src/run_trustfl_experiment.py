@@ -24,6 +24,9 @@ def run_experiment(
     attack_start_round: int = 2,
     max_samples: int | None = None,
     noise_multiplier: float = 0.8,
+    seed: int = 42,
+    results_dir: str | None = None,
+    models_dir: str | None = None,
 ):
     addr = f"127.0.0.1:{port}"
     server_cmd = [
@@ -35,7 +38,12 @@ def run_experiment(
         "--experiment", experiment,
         "--rounds", str(rounds),
         "--server-address", addr,
+        "--seed", str(seed),
     ]
+    if results_dir:
+        server_cmd.extend(["--results-dir", str(Path(results_dir).resolve())])
+    if models_dir:
+        server_cmd.extend(["--models-dir", str(Path(models_dir).resolve())])
     if dp:
         server_cmd.append("--dp")
     if tls:
@@ -59,6 +67,7 @@ def run_experiment(
                 "--attack", c_attack,
                 "--attack-start-round", str(attack_start_round),
                 "--noise-multiplier", str(noise_multiplier),
+                "--seed", str(seed),
             ]
             if dp:
                 cmd.append("--dp")
@@ -97,6 +106,9 @@ def main():
     parser.add_argument("--attack-start-round", type=int, default=2)
     parser.add_argument("--max-samples", type=int, default=None)
     parser.add_argument("--noise-multiplier", type=float, default=0.8)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--results-dir", default=None)
+    parser.add_argument("--models-dir", default=None)
     args = parser.parse_args()
 
     run_experiment(
@@ -113,6 +125,9 @@ def main():
         attack_start_round=args.attack_start_round,
         max_samples=args.max_samples,
         noise_multiplier=args.noise_multiplier,
+        seed=args.seed,
+        results_dir=args.results_dir,
+        models_dir=args.models_dir,
     )
 
 

@@ -2,11 +2,12 @@
 IID/Non-IID, Opacus Differential Privacy, TLS/SSL gRPC, and poisoning attacks."""
 
 import argparse
+import random
 import warnings
 
 import flwr as fl
+import numpy as np
 import torch
-from opacus import PrivacyEngine
 from torch import nn
 
 from fl_common import get_parameters, set_parameters
@@ -40,7 +41,12 @@ class UnifiedTrustFLClient(fl.client.NumPyClient):
         max_grad_norm: float = DEFAULT_DP_MAX_GRAD_NORM,
         delta: float = DEFAULT_DP_DELTA,
         max_samples: int | None = None,
+        seed: int = 42,
     ):
+        random.seed(seed + client_id)
+        np.random.seed(seed + client_id)
+        torch.manual_seed(seed + client_id)
+
         self.dataset = dataset
         self.client_id = client_id
         self.partition = partition
@@ -61,6 +67,7 @@ class UnifiedTrustFLClient(fl.client.NumPyClient):
             partition=partition,
             for_trust=True,
             max_samples=max_samples,
+            seed=seed,
         )
 
         self.privacy_engine = None
@@ -69,6 +76,8 @@ class UnifiedTrustFLClient(fl.client.NumPyClient):
         self.private_loader = None
 
         if self.use_dp:
+            from opacus import PrivacyEngine
+
             self.privacy_engine = PrivacyEngine(accountant="rdp")
             base_opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
             self.private_model, self.optimizer, self.private_loader = (
@@ -191,6 +200,7 @@ def main():
     parser.add_argument("--max-grad-norm", type=float, default=DEFAULT_DP_MAX_GRAD_NORM)
     parser.add_argument("--delta", type=float, default=DEFAULT_DP_DELTA)
     parser.add_argument("--max-samples", type=int, default=None)
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--tls", action="store_true")
     args = parser.parse_args()
 
@@ -209,6 +219,7 @@ def main():
         max_grad_norm=args.max_grad_norm,
         delta=args.delta,
         max_samples=args.max_samples,
+        seed=args.seed,
     )
 
     root_certs = load_client_ca_certificate() if args.tls else None

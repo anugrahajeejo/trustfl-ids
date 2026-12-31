@@ -9,6 +9,7 @@
 import argparse
 from datetime import datetime, timezone
 import json
+from pathlib import Path
 
 import flwr as fl
 from flwr.common import ndarrays_to_parameters, parameters_to_ndarrays
@@ -319,15 +320,20 @@ def main():
     parser.add_argument("--dp", action="store_true")
     parser.add_argument("--tls", action="store_true")
     parser.add_argument("--val-samples", type=int, default=15000)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--results-dir", type=Path, default=RESULTS_TRUSTFL)
+    parser.add_argument("--models-dir", type=Path, default=MODELS_TRUSTFL)
     args = parser.parse_args()
 
-    MODELS_TRUSTFL.mkdir(parents=True, exist_ok=True)
-    RESULTS_TRUSTFL.mkdir(parents=True, exist_ok=True)
+    models_dir = args.models_dir.resolve()
+    results_dir = args.results_dir.resolve()
+    models_dir.mkdir(parents=True, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
 
-    X_val, y_val_t = load_validation_data(args.dataset, max_samples=args.val_samples)
+    X_val, y_val_t = load_validation_data(args.dataset, max_samples=args.val_samples, seed=args.seed)
     y_val = y_val_t.int().cpu().numpy()
 
-    torch.manual_seed(42)
+    torch.manual_seed(args.seed)
     init_model = IDSNet(input_features=DATASET_SPECS[args.dataset]["input_features"])
     init_params = ndarrays_to_parameters(get_parameters(init_model))
 
@@ -368,7 +374,7 @@ def main():
     final_model = IDSNet(input_features=DATASET_SPECS[args.dataset]["input_features"])
     final_arrays = parameters_to_ndarrays(strategy.final_parameters)
     set_parameters(final_model, final_arrays)
-    model_path = MODELS_TRUSTFL / f"{args.experiment}.pt"
+    model_path = models_dir / f"{args.experiment}.pt"
     torch.save(final_model.state_dict(), model_path)
 
     X_test, y_test_t = load_test_data(args.dataset)
@@ -403,7 +409,7 @@ def main():
         "alerts": strategy.alerts,
     }
 
-    out_path = RESULTS_TRUSTFL / f"{args.experiment}.json"
+    out_path = results_dir / f"{args.experiment}.json"
     out_path.write_text(json.dumps(history_doc, indent=2), encoding="utf-8")
     try_log_to_mongo("experiments", summary)
 

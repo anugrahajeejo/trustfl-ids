@@ -7,7 +7,14 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.metrics import accuracy_score, classification_report, f1_score
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 import torch
@@ -70,6 +77,50 @@ class MultiClassIDSNet(nn.Module):
         return self.net(x)
 
 
+def compute_multiclass_metrics(y_true: np.ndarray, y_pred: np.ndarray, class_names: list[str]) -> dict:
+    """Compute multi-class accuracy, macro/weighted scores, confusion matrix, and OvR FPR."""
+    num_classes = len(class_names)
+    labels = list(range(num_classes))
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
+    report = classification_report(
+        y_true, y_pred, labels=labels, target_names=class_names, output_dict=True, zero_division=0
+    )
+
+    per_class = {}
+    fpr_values = []
+    total = int(cm.sum())
+    for idx, cls in enumerate(class_names):
+        tp = int(cm[idx, idx])
+        fp = int(cm[:, idx].sum() - tp)
+        fn = int(cm[idx, :].sum() - tp)
+        tn = int(total - tp - fp - fn)
+        neg = fp + tn
+        fpr = float(fp / neg) if neg > 0 else 0.0
+        fpr_values.append(fpr)
+        per_class[cls] = {
+            "precision": float(report[cls]["precision"]),
+            "recall": float(report[cls]["recall"]),
+            "f1_score": float(report[cls]["f1-score"]),
+            "fpr": fpr,
+            "support": int(report[cls]["support"]),
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "tn": tn,
+        }
+
+    return {
+        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "macro_precision": float(precision_score(y_true, y_pred, average="macro", zero_division=0)),
+        "macro_recall": float(recall_score(y_true, y_pred, average="macro", zero_division=0)),
+        "macro_f1": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
+        "weighted_f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
+        "macro_fpr": float(np.mean(fpr_values)) if fpr_values else 0.0,
+        "per_class": per_class,
+        "confusion_matrix": cm.tolist(),
+    }
+
+
 def _train_and_save(
     key: str,
     display_name: str,
@@ -114,13 +165,7 @@ def _train_and_save(
             logits = model(torch.from_numpy(X_test[start : start + 4096]))
             preds.extend(logits.argmax(dim=1).numpy().tolist())
     y_pred = np.asarray(preds, dtype=np.int64)
-
-    acc = float(accuracy_score(y_test, y_pred))
-    macro_f1 = float(f1_score(y_test, y_pred, average="macro", zero_division=0))
-    weighted_f1 = float(f1_score(y_test, y_pred, average="weighted", zero_division=0))
-    report = classification_report(
-        y_test, y_pred, labels=list(range(num_classes)), target_names=class_names, output_dict=True, zero_division=0
-    )
+    computed = compute_multiclass_metrics(y_test, y_pred, class_names)
 
     torch.save(
         {
@@ -138,26 +183,20 @@ def _train_and_save(
         "dataset": key,
         "dataset_display": display_name,
         "source": "real_public_dataset",
+        "metrics_source": "checkpoint_inference",
         "num_classes": num_classes,
         "class_names": class_names,
         "input_features": int(X_train.shape[1]),
         "train_records": int(len(y_train)),
         "test_records": int(len(y_test)),
-        "accuracy": acc,
-        "macro_f1": macro_f1,
-        "weighted_f1": weighted_f1,
-        "per_class": {
-            cls: {
-                "precision": float(report[cls]["precision"]),
-                "recall": float(report[cls]["recall"]),
-                "f1_score": float(report[cls]["f1-score"]),
-                "support": int(report[cls]["support"]),
-            }
-            for cls in class_names
-        },
+        **computed,
     }
     (OUT_RESULTS / f"{key}_multiclass_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
-    print(f"[{display_name}] acc={acc:.4f} macro_f1={macro_f1:.4f} weighted_f1={weighted_f1:.4f} classes={class_names}")
+    print(
+        f"[{display_name}] acc={computed['accuracy']:.4f} macro_f1={computed['macro_f1']:.4f} "
+        f"macro_recall={computed['macro_recall']:.4f} macro_fpr={computed['macro_fpr']:.4f} "
+        f"weighted_f1={computed['weighted_f1']:.4f} classes={class_names}"
+    )
     return metrics, raw_samples
 
 
