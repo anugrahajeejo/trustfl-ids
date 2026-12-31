@@ -25,7 +25,7 @@ packaging==26.3
 pandas==2.3.3
 pathspec==0.12.1
 pillow==11.3.0
-protobuf==4.25.9
+protobuf>=5.28.0,<7.0.0
 pycparser==2.23
 pycryptodome==3.24.1
 pydantic>=2.7.0
