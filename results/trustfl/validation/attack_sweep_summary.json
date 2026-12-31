@@ -1,0 +1,1418 @@
+{
+  "generated_at": "2026-12-31T14:32:58.524700+00:00",
+  "dataset": "nslkdd",
+  "partition": "non_iid",
+  "num_clients": 3,
+  "rounds": 6,
+  "dp_enabled": false,
+  "tls_enabled": true,
+  "attack_start_round": 2,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "std_definition": "sample standard deviation (ddof=1)",
+  "total_runs": 27,
+  "conditions": {
+    "clean_no_attack": {
+      "label": "Clean (no attack, reused, seeds 42/43/44)",
+      "is_attack": false,
+      "methods": {
+        "fedavg": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.756949373077833,
+              "sample_std": 0.00491256943677595,
+              "per_seed": {
+                "42": 0.7625088715400994,
+                "43": 0.7531937544357701,
+                "44": 0.7551454932576295
+              }
+            },
+            "precision": {
+              "mean": 0.9199332824441809,
+              "sample_std": 0.0006592771116484627,
+              "per_seed": {
+                "42": 0.9205938589584973,
+                "43": 0.9199306759098786,
+                "44": 0.9192753124641669
+              }
+            },
+            "recall": {
+              "mean": 0.627652666303021,
+              "sample_std": 0.009052732836720609,
+              "per_seed": {
+                "42": 0.6378087742538767,
+                "43": 0.6204316995246629,
+                "44": 0.6247175251305229
+              }
+            },
+            "f1_score": {
+              "mean": 0.7461694305174796,
+              "sample_std": 0.006542295832844018,
+              "per_seed": {
+                "42": 0.7535444669489965,
+                "43": 0.7410647803425168,
+                "44": 0.743899044260926
+              }
+            },
+            "fpr": {
+              "mean": 0.07218618061991555,
+              "sample_std": 0.0007208320461332536,
+              "per_seed": {
+                "42": 0.07270106065286788,
+                "43": 0.07136237256719184,
+                "44": 0.07249510863968696
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_fedavg_clean",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7625088715400994,
+              "precision": 0.9205938589584973,
+              "recall": 0.6378087742538767,
+              "f1_score": 0.7535444669489965,
+              "fpr": 0.07270106065286788,
+              "confusion_matrix": [
+                [
+                  9005,
+                  706
+                ],
+                [
+                  4648,
+                  8185
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 42,
+              "file": "nslkdd_noniid_fedavg_clean.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_fedavg_clean_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7531937544357701,
+              "precision": 0.9199306759098786,
+              "recall": 0.6204316995246629,
+              "f1_score": 0.7410647803425168,
+              "fpr": 0.07136237256719184,
+              "confusion_matrix": [
+                [
+                  9018,
+                  693
+                ],
+                [
+                  4871,
+                  7962
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 43,
+              "file": "seed_43_start_r2/nslkdd_noniid_fedavg_clean_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_fedavg_clean_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7551454932576295,
+              "precision": 0.9192753124641669,
+              "recall": 0.6247175251305229,
+              "f1_score": 0.743899044260926,
+              "fpr": 0.07249510863968696,
+              "confusion_matrix": [
+                [
+                  9007,
+                  704
+                ],
+                [
+                  4816,
+                  8017
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 44,
+              "file": "seed_44_start_r2/nslkdd_noniid_fedavg_clean_s44.json"
+            }
+          ]
+        },
+        "trust_weight": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.7575851667849539,
+              "sample_std": 0.00470505372242893,
+              "per_seed": {
+                "42": 0.7626863023420866,
+                "43": 0.7534155429382541,
+                "44": 0.756653655074521
+              }
+            },
+            "precision": {
+              "mean": 0.920035258171875,
+              "sample_std": 0.000559266093227724,
+              "per_seed": {
+                "42": 0.9204404989324643,
+                "43": 0.9202680841229489,
+                "44": 0.9193971914602124
+              }
+            },
+            "recall": {
+              "mean": 0.6287955531312502,
+              "sample_std": 0.008912805126865452,
+              "per_seed": {
+                "42": 0.6382763188654251,
+                "43": 0.6205875477285124,
+                "44": 0.6275227927998129
+              }
+            },
+            "f1_score": {
+              "mean": 0.7470096991879981,
+              "sample_std": 0.006336999839300213,
+              "per_seed": {
+                "42": 0.7538192527148905,
+                "43": 0.7412854283985666,
+                "44": 0.7459244164505372
+              }
+            },
+            "fpr": {
+              "mean": 0.07222050595544571,
+              "sample_std": 0.0010159371562797335,
+              "per_seed": {
+                "42": 0.0729070126660488,
+                "43": 0.07105344454742045,
+                "44": 0.07270106065286788
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_trust_weight_clean",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7626863023420866,
+              "precision": 0.9204404989324643,
+              "recall": 0.6382763188654251,
+              "f1_score": 0.7538192527148905,
+              "fpr": 0.0729070126660488,
+              "confusion_matrix": [
+                [
+                  9003,
+                  708
+                ],
+                [
+                  4642,
+                  8191
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 42,
+              "file": "nslkdd_noniid_trust_weight_clean.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_weight_clean_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7534155429382541,
+              "precision": 0.9202680841229489,
+              "recall": 0.6205875477285124,
+              "f1_score": 0.7412854283985666,
+              "fpr": 0.07105344454742045,
+              "confusion_matrix": [
+                [
+                  9021,
+                  690
+                ],
+                [
+                  4869,
+                  7964
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 43,
+              "file": "seed_43_start_r2/nslkdd_noniid_trust_weight_clean_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_weight_clean_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.756653655074521,
+              "precision": 0.9193971914602124,
+              "recall": 0.6275227927998129,
+              "f1_score": 0.7459244164505372,
+              "fpr": 0.07270106065286788,
+              "confusion_matrix": [
+                [
+                  9005,
+                  706
+                ],
+                [
+                  4780,
+                  8053
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 44,
+              "file": "seed_44_start_r2/nslkdd_noniid_trust_weight_clean_s44.json"
+            }
+          ]
+        },
+        "trust_isolate": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.7575851667849539,
+              "sample_std": 0.00470505372242893,
+              "per_seed": {
+                "42": 0.7626863023420866,
+                "43": 0.7534155429382541,
+                "44": 0.756653655074521
+              }
+            },
+            "precision": {
+              "mean": 0.920035258171875,
+              "sample_std": 0.000559266093227724,
+              "per_seed": {
+                "42": 0.9204404989324643,
+                "43": 0.9202680841229489,
+                "44": 0.9193971914602124
+              }
+            },
+            "recall": {
+              "mean": 0.6287955531312502,
+              "sample_std": 0.008912805126865452,
+              "per_seed": {
+                "42": 0.6382763188654251,
+                "43": 0.6205875477285124,
+                "44": 0.6275227927998129
+              }
+            },
+            "f1_score": {
+              "mean": 0.7470096991879981,
+              "sample_std": 0.006336999839300213,
+              "per_seed": {
+                "42": 0.7538192527148905,
+                "43": 0.7412854283985666,
+                "44": 0.7459244164505372
+              }
+            },
+            "fpr": {
+              "mean": 0.07222050595544571,
+              "sample_std": 0.0010159371562797335,
+              "per_seed": {
+                "42": 0.0729070126660488,
+                "43": 0.07105344454742045,
+                "44": 0.07270106065286788
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_clean",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7626863023420866,
+              "precision": 0.9204404989324643,
+              "recall": 0.6382763188654251,
+              "f1_score": 0.7538192527148905,
+              "fpr": 0.0729070126660488,
+              "confusion_matrix": [
+                [
+                  9003,
+                  708
+                ],
+                [
+                  4642,
+                  8191
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 42,
+              "file": "nslkdd_noniid_trust_isolate_clean.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_clean_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7534155429382541,
+              "precision": 0.9202680841229489,
+              "recall": 0.6205875477285124,
+              "f1_score": 0.7412854283985666,
+              "fpr": 0.07105344454742045,
+              "confusion_matrix": [
+                [
+                  9021,
+                  690
+                ],
+                [
+                  4869,
+                  7964
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 43,
+              "file": "seed_43_start_r2/nslkdd_noniid_trust_isolate_clean_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_clean_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.756653655074521,
+              "precision": 0.9193971914602124,
+              "recall": 0.6275227927998129,
+              "f1_score": 0.7459244164505372,
+              "fpr": 0.07270106065286788,
+              "confusion_matrix": [
+                [
+                  9005,
+                  706
+                ],
+                [
+                  4780,
+                  8053
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 44,
+              "file": "seed_44_start_r2/nslkdd_noniid_trust_isolate_clean_s44.json"
+            }
+          ]
+        }
+      }
+    },
+    "noise_poison_c1_start_round_2": {
+      "label": "noise_poison (std=1.5) on client_1, attack_start_round = 2 (seeds 42/43/44)",
+      "is_attack": true,
+      "methods": {
+        "fedavg": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.4229950319375444,
+              "sample_std": 0.07328366025279798,
+              "per_seed": {
+                "42": 0.3878637331440738,
+                "43": 0.37389105748757984,
+                "44": 0.5072303051809794
+              }
+            },
+            "precision": {
+              "mean": 0.4980079768419214,
+              "sample_std": 0.08258074524749712,
+              "per_seed": {
+                "42": 0.45253754785510947,
+                "43": 0.4481559365901003,
+                "44": 0.5933304460805544
+              }
+            },
+            "recall": {
+              "mean": 0.40601054572846046,
+              "sample_std": 0.04058269971585452,
+              "per_seed": {
+                "42": 0.3592301098729837,
+                "43": 0.431777448764903,
+                "44": 0.42702407854749475
+              }
+            },
+            "f1_score": {
+              "mean": 0.4456532578219537,
+              "sample_std": 0.04831680941583244,
+              "per_seed": {
+                "42": 0.4005212858384014,
+                "43": 0.43981426360280984,
+                "44": 0.49662422402464995
+              }
+            },
+            "fpr": {
+              "mean": 0.554560120825181,
+              "sample_std": 0.1588360867817297,
+              "per_seed": {
+                "42": 0.5742971887550201,
+                "43": 0.7026052929667388,
+                "44": 0.3867778807537844
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_fedavg_noise_poison_c1_s42",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.3878637331440738,
+              "precision": 0.45253754785510947,
+              "recall": 0.3592301098729837,
+              "f1_score": 0.4005212858384014,
+              "fpr": 0.5742971887550201,
+              "confusion_matrix": [
+                [
+                  4134,
+                  5577
+                ],
+                [
+                  8223,
+                  4610
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 42,
+              "file": "noise_poison_seed_42/nslkdd_noniid_fedavg_noise_poison_c1_s42.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_fedavg_noise_poison_c1_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.37389105748757984,
+              "precision": 0.4481559365901003,
+              "recall": 0.431777448764903,
+              "f1_score": 0.43981426360280984,
+              "fpr": 0.7026052929667388,
+              "confusion_matrix": [
+                [
+                  2888,
+                  6823
+                ],
+                [
+                  7292,
+                  5541
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 43,
+              "file": "noise_poison_seed_43/nslkdd_noniid_fedavg_noise_poison_c1_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_fedavg_noise_poison_c1_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.5072303051809794,
+              "precision": 0.5933304460805544,
+              "recall": 0.42702407854749475,
+              "f1_score": 0.49662422402464995,
+              "fpr": 0.3867778807537844,
+              "confusion_matrix": [
+                [
+                  5955,
+                  3756
+                ],
+                [
+                  7353,
+                  5480
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 44,
+              "file": "noise_poison_seed_44/nslkdd_noniid_fedavg_noise_poison_c1_s44.json"
+            }
+          ]
+        },
+        "trust_weight": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.4337739531582683,
+              "sample_std": 0.10832524643485542,
+              "per_seed": {
+                "42": 0.37699609652235627,
+                "43": 0.36564052519517387,
+                "44": 0.5586852377572746
+              }
+            },
+            "precision": {
+              "mean": 0.5172455517414888,
+              "sample_std": 0.12785338512638347,
+              "per_seed": {
+                "42": 0.4426787741203178,
+                "43": 0.4441825095057034,
+                "44": 0.664875371598445
+              }
+            },
+            "recall": {
+              "mean": 0.4243227096807709,
+              "sample_std": 0.051657880976633166,
+              "per_seed": {
+                "42": 0.3646847970077145,
+                "43": 0.45515467934232057,
+                "44": 0.4531286526922777
+              }
+            },
+            "f1_score": {
+              "mean": 0.46282203859975396,
+              "sample_std": 0.07045417920649316,
+              "per_seed": {
+                "42": 0.3999145481734672,
+                "43": 0.4496016626255629,
+                "44": 0.5389499050002317
+              }
+            },
+            "fpr": {
+              "mean": 0.5537363127724574,
+              "sample_std": 0.23003978649807552,
+              "per_seed": {
+                "42": 0.6067346308310164,
+                "43": 0.7526516321697044,
+                "44": 0.30182267531665125
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_trust_weight_noise_poison_c1_s42",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.37699609652235627,
+              "precision": 0.4426787741203178,
+              "recall": 0.3646847970077145,
+              "f1_score": 0.3999145481734672,
+              "fpr": 0.6067346308310164,
+              "confusion_matrix": [
+                [
+                  3819,
+                  5892
+                ],
+                [
+                  8153,
+                  4680
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 3,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 42,
+              "file": "noise_poison_seed_42/nslkdd_noniid_trust_weight_noise_poison_c1_s42.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_weight_noise_poison_c1_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.36564052519517387,
+              "precision": 0.4441825095057034,
+              "recall": 0.45515467934232057,
+              "f1_score": 0.4496016626255629,
+              "fpr": 0.7526516321697044,
+              "confusion_matrix": [
+                [
+                  2402,
+                  7309
+                ],
+                [
+                  6992,
+                  5841
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 3,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 43,
+              "file": "noise_poison_seed_43/nslkdd_noniid_trust_weight_noise_poison_c1_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_weight_noise_poison_c1_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.5586852377572746,
+              "precision": 0.664875371598445,
+              "recall": 0.4531286526922777,
+              "f1_score": 0.5389499050002317,
+              "fpr": 0.30182267531665125,
+              "confusion_matrix": [
+                [
+                  6780,
+                  2931
+                ],
+                [
+                  7018,
+                  5815
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 3,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 44,
+              "file": "noise_poison_seed_44/nslkdd_noniid_trust_weight_noise_poison_c1_s44.json"
+            }
+          ]
+        },
+        "trust_isolate": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.7308818310858766,
+              "sample_std": 0.0025190331555182146,
+              "per_seed": {
+                "42": 0.7337650816181689,
+                "43": 0.7297728885734563,
+                "44": 0.7291075230660042
+              }
+            },
+            "precision": {
+              "mean": 0.9170332488341956,
+              "sample_std": 0.0007514178364137821,
+              "per_seed": {
+                "42": 0.917900403768506,
+                "43": 0.9165739710789766,
+                "44": 0.916625371655104
+              }
+            },
+            "recall": {
+              "mean": 0.5796773942180317,
+              "sample_std": 0.0043027936389865235,
+              "per_seed": {
+                "42": 0.5845866126392893,
+                "43": 0.577885139873763,
+                "44": 0.5765604301410426
+              }
+            },
+            "f1_score": {
+              "mean": 0.7103307079022948,
+              "sample_std": 0.0034485008747981907,
+              "per_seed": {
+                "42": 0.7142721127296963,
+                "43": 0.7088510800994073,
+                "44": 0.7078689308777805
+              }
+            },
+            "fpr": {
+              "mean": 0.06930285243538256,
+              "sample_std": 0.00020595201318093087,
+              "per_seed": {
+                "42": 0.06909690042220162,
+                "43": 0.06950880444856349,
+                "44": 0.06930285243538256
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_noise_poison_c1_s42",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7337650816181689,
+              "precision": 0.917900403768506,
+              "recall": 0.5845866126392893,
+              "f1_score": 0.7142721127296963,
+              "fpr": 0.06909690042220162,
+              "confusion_matrix": [
+                [
+                  9040,
+                  671
+                ],
+                [
+                  5331,
+                  7502
+                ]
+              ],
+              "quarantined_clients": [
+                1
+              ],
+              "num_alerts": 1,
+              "first_isolated_round": {
+                "1": 2
+              },
+              "first_isolated_reason": {
+                "1": "peer_gap(0.820>=0.18); norm_spike(148.40>10.18); direction_anomaly(cos=0.07)"
+              },
+              "seed": 42,
+              "file": "noise_poison_seed_42/nslkdd_noniid_trust_isolate_noise_poison_c1_s42.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_noise_poison_c1_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7297728885734563,
+              "precision": 0.9165739710789766,
+              "recall": 0.577885139873763,
+              "f1_score": 0.7088510800994073,
+              "fpr": 0.06950880444856349,
+              "confusion_matrix": [
+                [
+                  9036,
+                  675
+                ],
+                [
+                  5417,
+                  7416
+                ]
+              ],
+              "quarantined_clients": [
+                1
+              ],
+              "num_alerts": 1,
+              "first_isolated_round": {
+                "1": 2
+              },
+              "first_isolated_reason": {
+                "1": "peer_gap(0.825>=0.18); norm_spike(148.37>9.80); direction_anomaly(cos=0.06)"
+              },
+              "seed": 43,
+              "file": "noise_poison_seed_43/nslkdd_noniid_trust_isolate_noise_poison_c1_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_noise_poison_c1_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7291075230660042,
+              "precision": 0.916625371655104,
+              "recall": 0.5765604301410426,
+              "f1_score": 0.7078689308777805,
+              "fpr": 0.06930285243538256,
+              "confusion_matrix": [
+                [
+                  9038,
+                  673
+                ],
+                [
+                  5434,
+                  7399
+                ]
+              ],
+              "quarantined_clients": [
+                1
+              ],
+              "num_alerts": 1,
+              "first_isolated_round": {
+                "1": 2
+              },
+              "first_isolated_reason": {
+                "1": "peer_gap(0.826>=0.18); norm_spike(148.39>10.26); direction_anomaly(cos=0.07)"
+              },
+              "seed": 44,
+              "file": "noise_poison_seed_44/nslkdd_noniid_trust_isolate_noise_poison_c1_s44.json"
+            }
+          ]
+        }
+      }
+    },
+    "scaling_attack_c1_start_round_2": {
+      "label": "scaling_attack (scale=-5.0) on client_1, attack_start_round = 2 (seeds 42/43/44)",
+      "is_attack": true,
+      "methods": {
+        "fedavg": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.43075762952448543,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.43075762952448543,
+                "43": 0.43075762952448543,
+                "44": 0.43075762952448543
+              }
+            },
+            "precision": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            },
+            "recall": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            },
+            "f1_score": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            },
+            "fpr": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_fedavg_scaling_attack_c1_s42",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.43075762952448543,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1_score": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  9711,
+                  0
+                ],
+                [
+                  12833,
+                  0
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 42,
+              "file": "scaling_attack_seed_42/nslkdd_noniid_fedavg_scaling_attack_c1_s42.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_fedavg_scaling_attack_c1_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.43075762952448543,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1_score": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  9711,
+                  0
+                ],
+                [
+                  12833,
+                  0
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 43,
+              "file": "scaling_attack_seed_43/nslkdd_noniid_fedavg_scaling_attack_c1_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_fedavg_scaling_attack_c1_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.43075762952448543,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1_score": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  9711,
+                  0
+                ],
+                [
+                  12833,
+                  0
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 0,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 44,
+              "file": "scaling_attack_seed_44/nslkdd_noniid_fedavg_scaling_attack_c1_s44.json"
+            }
+          ]
+        },
+        "trust_weight": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.43075762952448543,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.43075762952448543,
+                "43": 0.43075762952448543,
+                "44": 0.43075762952448543
+              }
+            },
+            "precision": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            },
+            "recall": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            },
+            "f1_score": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            },
+            "fpr": {
+              "mean": 0.0,
+              "sample_std": 0.0,
+              "per_seed": {
+                "42": 0.0,
+                "43": 0.0,
+                "44": 0.0
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_trust_weight_scaling_attack_c1_s42",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.43075762952448543,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1_score": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  9711,
+                  0
+                ],
+                [
+                  12833,
+                  0
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 4,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 42,
+              "file": "scaling_attack_seed_42/nslkdd_noniid_trust_weight_scaling_attack_c1_s42.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_weight_scaling_attack_c1_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.43075762952448543,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1_score": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  9711,
+                  0
+                ],
+                [
+                  12833,
+                  0
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 7,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 43,
+              "file": "scaling_attack_seed_43/nslkdd_noniid_trust_weight_scaling_attack_c1_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_weight_scaling_attack_c1_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.43075762952448543,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1_score": 0.0,
+              "fpr": 0.0,
+              "confusion_matrix": [
+                [
+                  9711,
+                  0
+                ],
+                [
+                  12833,
+                  0
+                ]
+              ],
+              "quarantined_clients": [],
+              "num_alerts": 5,
+              "first_isolated_round": {},
+              "first_isolated_reason": {},
+              "seed": 44,
+              "file": "scaling_attack_seed_44/nslkdd_noniid_trust_weight_scaling_attack_c1_s44.json"
+            }
+          ]
+        },
+        "trust_isolate": {
+          "stats": {
+            "accuracy": {
+              "mean": 0.7243760350130115,
+              "sample_std": 0.001298047093310186,
+              "per_seed": {
+                "42": 0.7247161107168204,
+                "43": 0.7229418026969482,
+                "44": 0.7254701916252662
+              }
+            },
+            "precision": {
+              "mean": 0.9159377534646591,
+              "sample_std": 0.0022094316759571635,
+              "per_seed": {
+                "42": 0.9177909469171605,
+                "43": 0.9165296572657139,
+                "44": 0.9134926562111028
+              }
+            },
+            "recall": {
+              "mean": 0.5679368295280397,
+              "sample_std": 0.0036394254163769593,
+              "per_seed": {
+                "42": 0.5672095379100756,
+                "43": 0.5647159666484843,
+                "44": 0.5718849840255591
+              }
+            },
+            "f1_score": {
+              "mean": 0.7011224760212675,
+              "sample_std": 0.0022822433699904855,
+              "per_seed": {
+                "42": 0.7011173184357542,
+                "43": 0.6988428158148505,
+                "44": 0.7034072938131979
+              }
+            },
+            "fpr": {
+              "mean": 0.0688909484090207,
+              "sample_std": 0.0023549781950425825,
+              "per_seed": {
+                "42": 0.0671403562969828,
+                "43": 0.06796416434970652,
+                "44": 0.07156832458037277
+              }
+            }
+          },
+          "runs": [
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_scaling_attack_c1_s42",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7247161107168204,
+              "precision": 0.9177909469171605,
+              "recall": 0.5672095379100756,
+              "f1_score": 0.7011173184357542,
+              "fpr": 0.0671403562969828,
+              "confusion_matrix": [
+                [
+                  9059,
+                  652
+                ],
+                [
+                  5554,
+                  7279
+                ]
+              ],
+              "quarantined_clients": [
+                1
+              ],
+              "num_alerts": 1,
+              "first_isolated_round": {
+                "1": 3
+              },
+              "first_isolated_reason": {
+                "1": "peer_gap(0.320>=0.18); norm_spike(26.56>16.82); direction_anomaly(cos=0.21)"
+              },
+              "seed": 42,
+              "file": "scaling_attack_seed_42/nslkdd_noniid_trust_isolate_scaling_attack_c1_s42.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_scaling_attack_c1_s43",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7229418026969482,
+              "precision": 0.9165296572657139,
+              "recall": 0.5647159666484843,
+              "f1_score": 0.6988428158148505,
+              "fpr": 0.06796416434970652,
+              "confusion_matrix": [
+                [
+                  9051,
+                  660
+                ],
+                [
+                  5586,
+                  7247
+                ]
+              ],
+              "quarantined_clients": [
+                1
+              ],
+              "num_alerts": 1,
+              "first_isolated_round": {
+                "1": 3
+              },
+              "first_isolated_reason": {
+                "1": "low_trust(0.157<0.55); norm_spike(26.68>17.71); direction_anomaly(cos=0.21)"
+              },
+              "seed": 43,
+              "file": "scaling_attack_seed_43/nslkdd_noniid_trust_isolate_scaling_attack_c1_s43.json"
+            },
+            {
+              "experiment": "nslkdd_noniid_trust_isolate_scaling_attack_c1_s44",
+              "rounds": 6,
+              "test_records": 22544,
+              "accuracy": 0.7254701916252662,
+              "precision": 0.9134926562111028,
+              "recall": 0.5718849840255591,
+              "f1_score": 0.7034072938131979,
+              "fpr": 0.07156832458037277,
+              "confusion_matrix": [
+                [
+                  9016,
+                  695
+                ],
+                [
+                  5494,
+                  7339
+                ]
+              ],
+              "quarantined_clients": [
+                1
+              ],
+              "num_alerts": 1,
+              "first_isolated_round": {
+                "1": 3
+              },
+              "first_isolated_reason": {
+                "1": "peer_gap(0.337>=0.18); norm_spike(26.26>15.83); direction_anomaly(cos=0.22)"
+              },
+              "seed": 44,
+              "file": "scaling_attack_seed_44/nslkdd_noniid_trust_isolate_scaling_attack_c1_s44.json"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "client_1_isolation_per_attack_run": [
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "fedavg",
+      "seed": 42,
+      "file": "noise_poison_seed_42/nslkdd_noniid_fedavg_noise_poison_c1_s42.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 0,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "fedavg",
+      "seed": 43,
+      "file": "noise_poison_seed_43/nslkdd_noniid_fedavg_noise_poison_c1_s43.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 0,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "fedavg",
+      "seed": 44,
+      "file": "noise_poison_seed_44/nslkdd_noniid_fedavg_noise_poison_c1_s44.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 0,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "trust_weight",
+      "seed": 42,
+      "file": "noise_poison_seed_42/nslkdd_noniid_trust_weight_noise_poison_c1_s42.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 3,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "trust_weight",
+      "seed": 43,
+      "file": "noise_poison_seed_43/nslkdd_noniid_trust_weight_noise_poison_c1_s43.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 3,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "trust_weight",
+      "seed": 44,
+      "file": "noise_poison_seed_44/nslkdd_noniid_trust_weight_noise_poison_c1_s44.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 3,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "trust_isolate",
+      "seed": 42,
+      "file": "noise_poison_seed_42/nslkdd_noniid_trust_isolate_noise_poison_c1_s42.json",
+      "client_1_isolated_round": "Round 2",
+      "reason": "peer_gap(0.820>=0.18); norm_spike(148.40>10.18); direction_anomaly(cos=0.07)",
+      "num_alerts": 1,
+      "note": "isolated"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "trust_isolate",
+      "seed": 43,
+      "file": "noise_poison_seed_43/nslkdd_noniid_trust_isolate_noise_poison_c1_s43.json",
+      "client_1_isolated_round": "Round 2",
+      "reason": "peer_gap(0.825>=0.18); norm_spike(148.37>9.80); direction_anomaly(cos=0.06)",
+      "num_alerts": 1,
+      "note": "isolated"
+    },
+    {
+      "condition": "noise_poison_c1_start_round_2",
+      "method": "trust_isolate",
+      "seed": 44,
+      "file": "noise_poison_seed_44/nslkdd_noniid_trust_isolate_noise_poison_c1_s44.json",
+      "client_1_isolated_round": "Round 2",
+      "reason": "peer_gap(0.826>=0.18); norm_spike(148.39>10.26); direction_anomaly(cos=0.07)",
+      "num_alerts": 1,
+      "note": "isolated"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "fedavg",
+      "seed": 42,
+      "file": "scaling_attack_seed_42/nslkdd_noniid_fedavg_scaling_attack_c1_s42.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 0,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "fedavg",
+      "seed": 43,
+      "file": "scaling_attack_seed_43/nslkdd_noniid_fedavg_scaling_attack_c1_s43.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 0,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "fedavg",
+      "seed": 44,
+      "file": "scaling_attack_seed_44/nslkdd_noniid_fedavg_scaling_attack_c1_s44.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 0,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "trust_weight",
+      "seed": 42,
+      "file": "scaling_attack_seed_42/nslkdd_noniid_trust_weight_scaling_attack_c1_s42.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 4,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "trust_weight",
+      "seed": 43,
+      "file": "scaling_attack_seed_43/nslkdd_noniid_trust_weight_scaling_attack_c1_s43.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 7,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "trust_weight",
+      "seed": 44,
+      "file": "scaling_attack_seed_44/nslkdd_noniid_trust_weight_scaling_attack_c1_s44.json",
+      "client_1_isolated_round": "never",
+      "reason": null,
+      "num_alerts": 5,
+      "note": "does not isolate by design"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "trust_isolate",
+      "seed": 42,
+      "file": "scaling_attack_seed_42/nslkdd_noniid_trust_isolate_scaling_attack_c1_s42.json",
+      "client_1_isolated_round": "Round 3",
+      "reason": "peer_gap(0.320>=0.18); norm_spike(26.56>16.82); direction_anomaly(cos=0.21)",
+      "num_alerts": 1,
+      "note": "isolated"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "trust_isolate",
+      "seed": 43,
+      "file": "scaling_attack_seed_43/nslkdd_noniid_trust_isolate_scaling_attack_c1_s43.json",
+      "client_1_isolated_round": "Round 3",
+      "reason": "low_trust(0.157<0.55); norm_spike(26.68>17.71); direction_anomaly(cos=0.21)",
+      "num_alerts": 1,
+      "note": "isolated"
+    },
+    {
+      "condition": "scaling_attack_c1_start_round_2",
+      "method": "trust_isolate",
+      "seed": 44,
+      "file": "scaling_attack_seed_44/nslkdd_noniid_trust_isolate_scaling_attack_c1_s44.json",
+      "client_1_isolated_round": "Round 3",
+      "reason": "peer_gap(0.337>=0.18); norm_spike(26.26>15.83); direction_anomaly(cos=0.22)",
+      "num_alerts": 1,
+      "note": "isolated"
+    }
+  ],
+  "false_isolations": [],
+  "missed_attackers_trust_isolate": []
+}
