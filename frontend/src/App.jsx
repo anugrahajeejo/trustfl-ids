@@ -74,8 +74,7 @@ export default function App() {
 
   useEffect(() => {
     loadAll();
-    const proto = window.location.protocol === "https:" ? "wss" : "ws";
-    const wsUrl = `${proto}://${window.location.host}/ws/alerts`;
+    const wsUrl = "wss://trustfl-ids.onrender.com/ws/alerts";
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
     ws.onopen = () => setWsConnected(true);
