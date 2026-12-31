@@ -1,0 +1,449 @@
+{
+  "summary": {
+    "experiment": "nslkdd_noniid_trust_isolate_labelflip_c1_r1_s43",
+    "dataset": "nslkdd",
+    "dataset_display": "NSL-KDD",
+    "partition": "non_iid",
+    "defense": "trust_isolate",
+    "rounds": 6,
+    "num_clients": 3,
+    "dp_enabled": false,
+    "dp_epsilon_rdp": 0.0,
+    "dp_delta": null,
+    "tls_enabled": true,
+    "trust_threshold": 0.55,
+    "peer_gap_delta": 0.18,
+    "quarantined_clients": [
+      1
+    ],
+    "num_alerts": 1,
+    "test_records": 22544,
+    "test_metrics": {
+      "accuracy": 0.7305269694819021,
+      "precision": 0.9176761433868974,
+      "recall": 0.5785085326891608,
+      "f1_score": 0.7096496678296611,
+      "confusion_matrix": [
+        [
+          9045,
+          666
+        ],
+        [
+          5409,
+          7424
+        ]
+      ]
+    },
+    "completed_at": "2026-12-31T14:18:42.101852+00:00",
+    "model_path": "models\\trustfl\\validation\\start_r1_seed_43\\nslkdd_noniid_trust_isolate_labelflip_c1_r1_s43.pt"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "peer_median_trust": 0.9213752862122223,
+      "global_val_accuracy": 0.9384666666666667,
+      "global_val_f1": 0.9289508121006851,
+      "global_val_recall": 0.8682014388489209,
+      "max_client_epsilon_rdp": 0.0,
+      "isolated_clients": [
+        1
+      ],
+      "clients": [
+        {
+          "client_id": 0,
+          "num_examples": 16830,
+          "train_loss": 0.4037717481436506,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9242,
+          "val_precision": 0.8786970684039088,
+          "val_f1": 0.9222564102564103,
+          "val_recall": 0.9703597122302158,
+          "raw_trust": 0.946308061243313,
+          "smoothed_trust": 0.9838924183729938,
+          "update_norm": 0.0,
+          "cosine_to_global": 1.0,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.29933719160142863
+        },
+        {
+          "client_id": 1,
+          "num_examples": 50552,
+          "train_loss": 0.18758866684353603,
+          "epsilon": 0.0,
+          "val_accuracy": 0.0232,
+          "val_precision": 0.019105894105894104,
+          "val_f1": 0.02045728038507822,
+          "val_recall": 0.022014388489208635,
+          "raw_trust": 0.021235834437143428,
+          "smoothed_trust": 0.7063707503311429,
+          "update_norm": 0.0,
+          "cosine_to_global": 1.0,
+          "isolated": true,
+          "isolation_reason": "peer_gap(0.900>=0.18)",
+          "weight": 0.0
+        },
+        {
+          "client_id": 2,
+          "num_examples": 39696,
+          "train_loss": 0.15070985367668793,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9522,
+          "val_precision": 0.9996793330126663,
+          "val_f1": 0.9456282702661712,
+          "val_recall": 0.8971223021582734,
+          "raw_trust": 0.9213752862122223,
+          "smoothed_trust": 0.9764125858636666,
+          "update_norm": 0.0,
+          "cosine_to_global": 1.0,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.7006628083985713
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "peer_median_trust": 0.956228575081438,
+      "global_val_accuracy": 0.9752,
+      "global_val_f1": 0.9726269315673289,
+      "global_val_recall": 0.9509352517985612,
+      "max_client_epsilon_rdp": 0.0,
+      "isolated_clients": [
+        1
+      ],
+      "clients": [
+        {
+          "client_id": 0,
+          "num_examples": 16830,
+          "train_loss": 0.11773198111844926,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9721333333333333,
+          "val_precision": 0.9629997164729232,
+          "val_f1": 0.9701513853184804,
+          "val_recall": 0.977410071942446,
+          "raw_trust": 0.9737807286304632,
+          "smoothed_trust": 0.9808589114502346,
+          "update_norm": 2.054582403136636,
+          "cosine_to_global": 0.9660857737087387,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.29999467240458
+        },
+        {
+          "client_id": 1,
+          "num_examples": 50552,
+          "train_loss": 0.4798382735149565,
+          "epsilon": 0.0,
+          "val_accuracy": 0.03253333333333333,
+          "val_precision": 0.027847152847152848,
+          "val_f1": 0.02981682043053884,
+          "val_recall": 0.032086330935251796,
+          "raw_trust": 0.03095157568289532,
+          "smoothed_trust": 0.5037449979366686,
+          "update_norm": 4.805582655127168,
+          "cosine_to_global": 0.7973495375749203,
+          "isolated": true,
+          "isolation_reason": "previously_quarantined; low_trust(0.031<0.55)",
+          "weight": 0.0
+        },
+        {
+          "client_id": 2,
+          "num_examples": 39696,
+          "train_loss": 0.023729069202729935,
+          "epsilon": 0.0,
+          "val_accuracy": 0.973,
+          "val_precision": 0.9992372234935164,
+          "val_f1": 0.9700111069974083,
+          "val_recall": 0.9424460431654677,
+          "raw_trust": 0.956228575081438,
+          "smoothed_trust": 0.970357382628998,
+          "update_norm": 2.634428751978475,
+          "cosine_to_global": 0.9564263173154632,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.70000532759542
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "peer_median_trust": 0.9512668200754497,
+      "global_val_accuracy": 0.9753333333333334,
+      "global_val_f1": 0.9727138643067846,
+      "global_val_recall": 0.9489208633093525,
+      "max_client_epsilon_rdp": 0.0,
+      "isolated_clients": [
+        1
+      ],
+      "clients": [
+        {
+          "client_id": 0,
+          "num_examples": 16830,
+          "train_loss": 0.07301818621668586,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9755333333333334,
+          "val_precision": 0.9686743556884523,
+          "val_f1": 0.9737350604737709,
+          "val_recall": 0.9788489208633093,
+          "raw_trust": 0.9762919906685401,
+          "smoothed_trust": 0.9794888352157262,
+          "update_norm": 1.7426717353890298,
+          "cosine_to_global": 0.9804189313171994,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.3009451029716475
+        },
+        {
+          "client_id": 1,
+          "num_examples": 50552,
+          "train_loss": 0.8449829083739588,
+          "epsilon": 0.0,
+          "val_accuracy": 0.05726666666666667,
+          "val_precision": 0.06790049272923927,
+          "val_f1": 0.0739964638857966,
+          "val_recall": 0.08129496402877698,
+          "raw_trust": 0.07764571395728678,
+          "smoothed_trust": 0.375915212742854,
+          "update_norm": 4.529698470087155,
+          "cosine_to_global": 0.845091461053225,
+          "isolated": true,
+          "isolation_reason": "previously_quarantined; low_trust(0.078<0.55)",
+          "weight": 0.0
+        },
+        {
+          "client_id": 2,
+          "num_examples": 39696,
+          "train_loss": 0.016625377683692336,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9701333333333333,
+          "val_precision": 0.9996925914540424,
+          "val_f1": 0.9667063020214031,
+          "val_recall": 0.9358273381294964,
+          "raw_trust": 0.9512668200754497,
+          "smoothed_trust": 0.9646302138629335,
+          "update_norm": 2.0896346111525474,
+          "cosine_to_global": 0.9794123036916195,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.6990548970283524
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "peer_median_trust": 0.9549048651952483,
+      "global_val_accuracy": 0.9768666666666667,
+      "global_val_f1": 0.9744420711497386,
+      "global_val_recall": 0.9517985611510792,
+      "max_client_epsilon_rdp": 0.0,
+      "isolated_clients": [
+        1
+      ],
+      "clients": [
+        {
+          "client_id": 0,
+          "num_examples": 16830,
+          "train_loss": 0.060786087783546015,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9785333333333334,
+          "val_precision": 0.9738347154704032,
+          "val_f1": 0.9769076305220884,
+          "val_recall": 0.98,
+          "raw_trust": 0.9784538152610442,
+          "smoothed_trust": 0.9791783292293215,
+          "update_norm": 1.5152851232025517,
+          "cosine_to_global": 0.9880042364624958,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.30151597642508626
+        },
+        {
+          "client_id": 1,
+          "num_examples": 50552,
+          "train_loss": 1.008817699525171,
+          "epsilon": 0.0,
+          "val_accuracy": 0.06166666666666667,
+          "val_precision": 0.031311669517168794,
+          "val_f1": 0.03271252834856711,
+          "val_recall": 0.034244604316546766,
+          "raw_trust": 0.03347856633255694,
+          "smoothed_trust": 0.27318421881976485,
+          "update_norm": 4.486917382935193,
+          "cosine_to_global": 0.8730896872494409,
+          "isolated": true,
+          "isolation_reason": "previously_quarantined; low_trust(0.033<0.55)",
+          "weight": 0.0
+        },
+        {
+          "client_id": 2,
+          "num_examples": 39696,
+          "train_loss": 0.01366367720064498,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9723333333333334,
+          "val_precision": 0.9996941428352959,
+          "val_f1": 0.9692341908221513,
+          "val_recall": 0.9405755395683453,
+          "raw_trust": 0.9549048651952483,
+          "smoothed_trust": 0.9617126092626278,
+          "update_norm": 1.8888959717235034,
+          "cosine_to_global": 0.9871881773415145,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.6984840235749137
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "peer_median_trust": 0.9635192226357414,
+      "global_val_accuracy": 0.9802,
+      "global_val_f1": 0.9782497253753204,
+      "global_val_recall": 0.9610071942446043,
+      "max_client_epsilon_rdp": 0.0,
+      "isolated_clients": [
+        1
+      ],
+      "clients": [
+        {
+          "client_id": 0,
+          "num_examples": 16830,
+          "train_loss": 0.05315200929827125,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9806666666666667,
+          "val_precision": 0.9710042432814711,
+          "val_f1": 0.9793152639087018,
+          "val_recall": 0.9877697841726619,
+          "raw_trust": 0.9835425240406819,
+          "smoothed_trust": 0.9804875876727295,
+          "update_norm": 1.3239691876422524,
+          "cosine_to_global": 0.9921846133353998,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.3016787569436729
+        },
+        {
+          "client_id": 1,
+          "num_examples": 50552,
+          "train_loss": 1.1786399861338734,
+          "epsilon": 0.0,
+          "val_accuracy": 0.079,
+          "val_precision": 0.03919989260303396,
+          "val_f1": 0.04055837210917425,
+          "val_recall": 0.04201438848920863,
+          "raw_trust": 0.04128638029919144,
+          "smoothed_trust": 0.2036148672635928,
+          "update_norm": 4.490098567553631,
+          "cosine_to_global": 0.8929238645273417,
+          "isolated": true,
+          "isolation_reason": "previously_quarantined; low_trust(0.041<0.55)",
+          "weight": 0.0
+        },
+        {
+          "client_id": 2,
+          "num_examples": 39696,
+          "train_loss": 0.01179818766839511,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9773333333333334,
+          "val_precision": 0.9989432367149759,
+          "val_f1": 0.9749521143362311,
+          "val_recall": 0.9520863309352517,
+          "raw_trust": 0.9635192226357414,
+          "smoothed_trust": 0.9622545932745619,
+          "update_norm": 1.7112279974903866,
+          "cosine_to_global": 0.9918132568834852,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.698321243056327
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "peer_median_trust": 0.9598199711379769,
+      "global_val_accuracy": 0.98,
+      "global_val_f1": 0.9779897285399853,
+      "global_val_recall": 0.9589928057553957,
+      "max_client_epsilon_rdp": 0.0,
+      "isolated_clients": [
+        1
+      ],
+      "clients": [
+        {
+          "client_id": 0,
+          "num_examples": 16830,
+          "train_loss": 0.047281906651958285,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9866,
+          "val_precision": 0.9777714852045872,
+          "val_f1": 0.9856561764076215,
+          "val_recall": 0.9936690647482015,
+          "raw_trust": 0.9896626205779115,
+          "smoothed_trust": 0.9832400975442841,
+          "update_norm": 1.1830271679676685,
+          "cosine_to_global": 0.9946925524557227,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.30242983166977344
+        },
+        {
+          "client_id": 1,
+          "num_examples": 50552,
+          "train_loss": 1.3683322007769478,
+          "epsilon": 0.0,
+          "val_accuracy": 0.07393333333333334,
+          "val_precision": 0.03497253115369155,
+          "val_f1": 0.03621730382293763,
+          "val_recall": 0.03755395683453237,
+          "raw_trust": 0.036885630328735,
+          "smoothed_trust": 0.15359609618313544,
+          "update_norm": 4.658583725650866,
+          "cosine_to_global": 0.9020954642914744,
+          "isolated": true,
+          "isolation_reason": "previously_quarantined; low_trust(0.037<0.55)",
+          "weight": 0.0
+        },
+        {
+          "client_id": 2,
+          "num_examples": 39696,
+          "train_loss": 0.010065608043557592,
+          "epsilon": 0.0,
+          "val_accuracy": 0.9752666666666666,
+          "val_precision": 0.9995444191343964,
+          "val_f1": 0.9725895825637236,
+          "val_recall": 0.9470503597122302,
+          "raw_trust": 0.9598199711379769,
+          "smoothed_trust": 0.9615242066335863,
+          "update_norm": 1.5922564533386947,
+          "cosine_to_global": 0.9942899270923119,
+          "isolated": false,
+          "isolation_reason": null,
+          "weight": 0.6975701683302267
+        }
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "nslkdd_noniid_trust_isolate_labelflip_c1_r1_s43-r1-c1-1",
+      "timestamp": "2026-12-31T14:18:35.175936+00:00",
+      "source": "federated_trust_engine",
+      "category": "malicious_client",
+      "severity": "critical",
+      "experiment": "nslkdd_noniid_trust_isolate_labelflip_c1_r1_s43",
+      "dataset": "nslkdd",
+      "round": 1,
+      "client_id": 1,
+      "title": "Client 1 Isolated (Round 1)",
+      "message": "Participant client_1 on NSLKDD was flagged and quarantined with trust=0.021 (smoothed=0.706). Reason: peer_gap(0.900>=0.18).",
+      "metadata": {
+        "raw_trust": 0.021235834437143428,
+        "smoothed_trust": 0.7063707503311429,
+        "peer_median_trust": 0.9213752862122223,
+        "update_norm": 0.0,
+        "reason": "peer_gap(0.900>=0.18)"
+      },
+      "acknowledged": false
+    }
+  ]
+}
