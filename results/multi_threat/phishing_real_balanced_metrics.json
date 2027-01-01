@@ -1,0 +1,641 @@
+{
+  "module": "phishing_detection",
+  "source": "real_public_dataset",
+  "model_variant": "source_balanced_regularized_rf",
+  "extractor_version": "v2_scheme_free",
+  "threshold": 0.6,
+  "threshold_status": "provisional",
+  "note": "Source-balanced, regularized Random Forest trained on combined PhiUSIIL + Kaggle (benign/phishing only) raw URLs with `has_https` excluded from model input and domain-grouped outer splitting. Four-group undersampling applied to outer training partition only; outer test set remained untouched. Threshold 0.60 is provisional (carried forward from prior calibration-split analysis, not tuned on this test set). Not yet integrated into the live scanner.",
+  "train_records": 257536,
+  "outer_train_records_before_undersampling": 535316,
+  "test_records": 204577,
+  "accuracy": 0.8134736553962567,
+  "precision": 0.5619331234578405,
+  "recall": 0.7267485364672741,
+  "f1_score": 0.6338013300960625,
+  "fpr": 0.16176424383714866,
+  "roc_auc": 0.8546216702330945,
+  "confusion_matrix": [
+    [
+      133396,
+      25743
+    ],
+    [
+      12416,
+      33022
+    ]
+  ],
+  "all_feature_names": [
+    "url_length",
+    "hostname_length",
+    "path_length",
+    "query_param_count",
+    "dot_count",
+    "hyphen_count",
+    "underscore_count",
+    "at_symbol_count",
+    "double_slash_in_path",
+    "digit_ratio",
+    "special_char_ratio",
+    "has_https",
+    "has_ip_host",
+    "has_port",
+    "subdomain_depth",
+    "suspicious_keyword_count",
+    "is_shortener",
+    "has_risky_tld",
+    "url_entropy",
+    "has_punycode"
+  ],
+  "model_feature_names": [
+    "url_length",
+    "hostname_length",
+    "path_length",
+    "query_param_count",
+    "dot_count",
+    "hyphen_count",
+    "underscore_count",
+    "at_symbol_count",
+    "double_slash_in_path",
+    "digit_ratio",
+    "special_char_ratio",
+    "has_ip_host",
+    "has_port",
+    "subdomain_depth",
+    "suspicious_keyword_count",
+    "is_shortener",
+    "has_risky_tld",
+    "url_entropy",
+    "has_punycode"
+  ],
+  "excluded_model_features": [
+    "has_https"
+  ],
+  "special_char_ratio_definition": "count(non-alphanumeric chars excluding '.' and '/') / max(len(scheme_free_url), 1)",
+  "training_config": {
+    "estimator": "RandomForestClassifier",
+    "n_estimators": 150,
+    "max_depth": 20,
+    "min_samples_leaf": 5,
+    "random_state": 42,
+    "n_jobs": -1,
+    "joblib_compress": 3,
+    "threshold": 0.6,
+    "threshold_status": "provisional",
+    "extractor_version": "v2_scheme_free",
+    "sklearn_version": "1.6.1",
+    "fit_duration_seconds": 10.478,
+    "total_tree_nodes": 1205236,
+    "max_observed_depth": 20,
+    "avg_observed_depth": 20.0,
+    "trained_at": "2027-01-01T13:40:29.332991+00:00"
+  },
+  "dataset_provenance": {
+    "phiusiil": {
+      "file": "data/phishing/PhiUSIIL_Phishing_URL_Dataset.csv",
+      "label_mapping": "original 1 (legitimate) -> 0, original 0 (phishing) -> 1",
+      "columns_used": [
+        "URL",
+        "label"
+      ]
+    },
+    "kaggle_malicious_urls": {
+      "file": "data/phishing/malicious_phish.csv",
+      "label_mapping": "benign -> 0, phishing -> 1 (defacement and malware excluded)",
+      "columns_used": [
+        "url",
+        "type"
+      ]
+    }
+  },
+  "cleaning_report": {
+    "phiusiil_raw_rows": 235795,
+    "phiusiil_empty_or_null_urls": 0,
+    "phiusiil_exact_conflicts": [],
+    "phiusiil_exact_dups_removed": 425,
+    "kaggle_raw_rows": 651191,
+    "kaggle_raw_type_counts": {
+      "benign": 428103,
+      "defacement": 96457,
+      "phishing": 94111,
+      "malware": 32520
+    },
+    "kaggle_excluded_defacement_malware_rows": 128977,
+    "kaggle_empty_or_null_urls": 0,
+    "kaggle_exact_conflicts_count": 6,
+    "kaggle_exact_conflicts": [
+      {
+        "key": "ebookstore.sony.com/reader/",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "en.wikipedia.org/wiki/Desktop_publishing",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "en.wikipedia.org/wiki/E-book",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "groups.yahoo.com/group/Band-in-a-Box/",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "memory.loc.gov/ammem/ccmphtml/colahome.html",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "routesinternational.com/air.htm",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      }
+    ],
+    "kaggle_exact_dups_removed": 42,
+    "canonical_conflicts_dropped_count": 4063,
+    "canonical_conflicts_sample": [
+      {
+        "key": "0000502.rcomhost.com/secure-listings-redirect/products/ebaymotors/pages/SignIn.php?co_partnerId=2&siteid=0&UsingSSL=1",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "000067d.rcomhost.com/ssl/dk/sesion/confirm/ID/4571198436529353953/DANSKEBANK-DK/FRAUD/MEMBER-ID/4571254039859439",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "001234134091.host56.com/9831234193133134",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0576tz.com/js?app=com-d3&amp;us.battle.net/login/en/?ref=xxhxsqbus.battle.net/d3/en/index",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0576tz.com/js?ref=xxhxsqbus.battle.net/d3/en/index",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0576tz.com/js?us.battle.net/login/en/?ref=xxhxsqbus.battle.net/d3/en/index&app=com-d3",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0757yc.com/login.htm?runescape.com/m=weblogin/loginform.html",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0rkut-s3x-ch4t01.blogspot.com",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0rkut-s3x-ch4t02.blogspot.com",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0rkut-s3x-ch4t03.blogspot.com",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "0rkut-s3x-ch4t04.blogspot.com",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "1000credi.cabanova.fr/page2.html",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "1004bang.net/boardshop/data/theme/index/index.html",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "100magow-gratos.cabanova.fr/page2.html",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "1093403a744731a49a51fc26625add24.domeniu.com/us?token=1093403a744731a49a51fc26625add24",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "118bm.com/images?us.battle.net/login/en/?ref=bmtlzkhus.battle.net/d3/en/index&amp;app=com-d3",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "18in08film.blogspot.com/2009/09/documento.html",
+        "label_counts": {
+          "0": 2,
+          "1": 2
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "1lorawicz.pl/zalaczniki_wso/hip?pf/saiba_mais/",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "1lorawicz.pl/zalaczniki_wso/hip?pf/saiba_mais/adquira_ja_sua_promocao.asp",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "kaggle_malicious_urls"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      },
+      {
+        "key": "1x.com",
+        "label_counts": {
+          "0": 1,
+          "1": 1
+        },
+        "sources": [
+          "phiusiil"
+        ],
+        "resolution": "dropped_ambiguous_conflict"
+      }
+    ],
+    "canonical_dups_removed_within_and_across_datasets": 9235,
+    "final_clean_rows": 739893,
+    "conflict_resolution_policy": "Any exact or canonical URL with conflicting benign/phishing labels is dropped deterministically so ambiguous URLs cannot contaminate train or test.",
+    "dedup_priority_policy": "On identical canonical URLs, PhiUSIIL entry is retained deterministically."
+  },
+  "split_report": {
+    "strategy": "GroupShuffleSplit",
+    "group_key": "registrable_domain",
+    "test_size": 0.25,
+    "random_state": 42,
+    "outer_train_records_before_undersampling": 535316,
+    "balanced_train_records": 257536,
+    "test_records": 204577,
+    "test_set_untouched": true,
+    "unique_domains_total": 305990,
+    "unique_domains_outer_train": 229492,
+    "unique_domains_balanced_train": 142177,
+    "unique_domains_test": 76498,
+    "overlapping_domains_count": 0
+  },
+  "undersampling_report": {
+    "strategy": "deterministic_random_undersampling_4_source_class_groups",
+    "applied_to": "outer_training_partition_only",
+    "test_set_modified": false,
+    "random_state": 42,
+    "target_per_group": 64384,
+    "counts_before": {
+      "kaggle_benign": 295299,
+      "kaggle_phishing": 64384,
+      "phiusiil_legitimate": 101346,
+      "phiusiil_phishing": 74287
+    },
+    "counts_after": {
+      "kaggle_benign": 64384,
+      "kaggle_phishing": 64384,
+      "phiusiil_legitimate": 64384,
+      "phiusiil_phishing": 64384
+    },
+    "total_before": 535316,
+    "total_after": 257536
+  },
+  "class_distribution": {
+    "overall": {
+      "legitimate_0": 555784,
+      "phishing_1": 184109
+    },
+    "outer_train_before_undersampling": {
+      "legitimate_0": 396645,
+      "phishing_1": 138671
+    },
+    "balanced_train": {
+      "legitimate_0": 128768,
+      "phishing_1": 128768
+    },
+    "test": {
+      "legitimate_0": 159139,
+      "phishing_1": 45438
+    }
+  },
+  "dataset_contribution": {
+    "overall": {
+      "kaggle_malicious_urls": 508407,
+      "phiusiil": 231486
+    },
+    "outer_train_before_undersampling": {
+      "kaggle_malicious_urls": 359683,
+      "phiusiil": 175633
+    },
+    "balanced_train": {
+      "kaggle_malicious_urls": 128768,
+      "phiusiil": 128768
+    },
+    "test": {
+      "kaggle_malicious_urls": 148724,
+      "phiusiil": 55853
+    }
+  },
+  "test_metrics": {
+    "records": 204577,
+    "accuracy": 0.8134736553962567,
+    "precision": 0.5619331234578405,
+    "recall": 0.7267485364672741,
+    "f1_score": 0.6338013300960625,
+    "fpr": 0.16176424383714866,
+    "roc_auc": 0.8546216702330945,
+    "confusion_matrix": [
+      [
+        133396,
+        25743
+      ],
+      [
+        12416,
+        33022
+      ]
+    ]
+  },
+  "per_source_test_metrics": {
+    "kaggle_malicious_urls": {
+      "records": 148724,
+      "accuracy": 0.8068704445819102,
+      "precision": 0.43604677310546436,
+      "recall": 0.8418059474712394,
+      "f1_score": 0.5745055921783572,
+      "fpr": 0.1995321786313838,
+      "roc_auc": 0.8970909609527271,
+      "confusion_matrix": [
+        [
+          100610,
+          25079
+        ],
+        [
+          3644,
+          19391
+        ]
+      ]
+    },
+    "phiusiil": {
+      "records": 55853,
+      "accuracy": 0.8310565233738564,
+      "precision": 0.9535501923749563,
+      "recall": 0.6084452975047985,
+      "f1_score": 0.7428742710774429,
+      "fpr": 0.01985052316890882,
+      "roc_auc": 0.8677840945522524,
+      "confusion_matrix": [
+        [
+          32786,
+          664
+        ],
+        [
+          8772,
+          13631
+        ]
+      ]
+    }
+  },
+  "reference_threshold_0_50": {
+    "threshold": 0.5,
+    "note": "Reference comparison only; not used to tune or select the provisional threshold.",
+    "test_metrics": {
+      "records": 204577,
+      "accuracy": 0.787713183788989,
+      "precision": 0.5146132472104628,
+      "recall": 0.7785113781416435,
+      "f1_score": 0.6196344272489205,
+      "fpr": 0.20965948007716526,
+      "roc_auc": 0.8546216702330945,
+      "confusion_matrix": [
+        [
+          125774,
+          33365
+        ],
+        [
+          10064,
+          35374
+        ]
+      ]
+    },
+    "per_source_test_metrics": {
+      "kaggle_malicious_urls": {
+        "records": 148724,
+        "accuracy": 0.7669575858637476,
+        "precision": 0.38923194206213074,
+        "recall": 0.886607336661602,
+        "f1_score": 0.5409707966359844,
+        "fpr": 0.254970602041547,
+        "roc_auc": 0.8970909609527271,
+        "confusion_matrix": [
+          [
+            93642,
+            32047
+          ],
+          [
+            2612,
+            20423
+          ]
+        ]
+      },
+      "phiusiil": {
+        "records": 55853,
+        "accuracy": 0.8429806814316151,
+        "precision": 0.9189870305488966,
+        "recall": 0.6673659777708343,
+        "f1_score": 0.7732209350434422,
+        "fpr": 0.03940209267563528,
+        "roc_auc": 0.8677840945522524,
+        "confusion_matrix": [
+          [
+            32132,
+            1318
+          ],
+          [
+            7452,
+            14951
+          ]
+        ]
+      }
+    }
+  },
+  "feature_importances": {
+    "subdomain_depth": 0.18787289938202598,
+    "path_length": 0.17132137519272594,
+    "dot_count": 0.11679757980641542,
+    "hostname_length": 0.09377675426496739,
+    "url_entropy": 0.07978388628491176,
+    "url_length": 0.07740311540344755,
+    "special_char_ratio": 0.071271342302711,
+    "digit_ratio": 0.07082026186228751,
+    "hyphen_count": 0.04750506601055091,
+    "has_risky_tld": 0.03928867816289273,
+    "suspicious_keyword_count": 0.014039930017505692,
+    "query_param_count": 0.012333492118995861,
+    "underscore_count": 0.010164591613945138,
+    "at_symbol_count": 0.0035854294028678513,
+    "has_ip_host": 0.00318455600834532,
+    "is_shortener": 0.0005641306790597608,
+    "double_slash_in_path": 0.00020039473948805825,
+    "has_punycode": 8.495109158739329e-05,
+    "has_port": 1.5656552688679234e-06
+  },
+  "model_path": "models/multi_threat/phishing_rf_real_balanced.joblib",
+  "model_file_size_bytes": 25507369,
+  "total_pipeline_seconds": 92.471
+}
