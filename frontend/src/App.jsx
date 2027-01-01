@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BarComparisonChart, TrustTrajectoryChart } from "./Charts.jsx";
+import {
+  BarComparisonChart,
+  EpsilonCurveChart,
+  PrivacyUtilityChart,
+  TrustTrajectoryChart,
+} from "./Charts.jsx";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -9,7 +14,7 @@ const TABS = [
   { id: "security", label: "TLS, DP & Reports" },
 ];
 
-const pct = (v) => (v == null ? "-" : `${(v * 100).toFixed(2)}%`);
+const pct = (v) => (typeof v === "number" && Number.isFinite(v) ? `${(v * 100).toFixed(2)}%` : "Not available");
 
 export default function App() {
   const [tab, setTab] = useState("overview");
@@ -21,6 +26,8 @@ export default function App() {
   const [alerts, setAlerts] = useState([]);
   const [wsConnected, setWsConnected] = useState(false);
   const [tlsInfo, setTlsInfo] = useState(null);
+  const [dpSummary, setDpSummary] = useState(null);
+  const [dpMetric, setDpMetric] = useState("f1_score");
   const [multiSummary, setMultiSummary] = useState(null);
   const [samples, setSamples] = useState([]);
   const [error, setError] = useState("");
@@ -50,13 +57,14 @@ export default function App() {
 
   const loadAll = async () => {
     try {
-      const [ov, ex, al, tls, mt, sm] = await Promise.all([
+      const [ov, ex, al, tls, mt, sm, dp] = await Promise.all([
         fetch("/api/overview").then((r) => r.json()),
         fetch("/api/experiments").then((r) => r.json()),
         fetch("/api/alerts?limit=150").then((r) => r.json()),
         fetch("/api/security/tls").then((r) => r.json()),
         fetch("/api/multi-threat/summary").then((r) => r.json()),
         fetch("/api/multi-threat/samples").then((r) => r.json()),
+        fetch("/api/dp/summary").then((r) => r.json()),
       ]);
       setOverview(ov);
       setExperiments(ex.experiments || []);
@@ -64,6 +72,7 @@ export default function App() {
       setTlsInfo(tls);
       setMultiSummary(mt);
       setSamples(sm.samples || []);
+      setDpSummary(dp);
       const firstV2 = (ex.experiments || []).find((e) => e.group === "trustfl_v2");
       if (firstV2 && !selectedExpId) setSelectedExpId(firstV2.experiment);
       setError("");
@@ -74,7 +83,15 @@ export default function App() {
 
   useEffect(() => {
     loadAll();
-    const wsUrl = "wss://trustfl-ids.onrender.com/ws/alerts";
+    const isLocalHost =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl =
+      import.meta.env.VITE_WS_URL ||
+      (isLocalHost
+        ? `${wsProto}//${window.location.host}/ws/alerts`
+        : "wss://trustfl-ids.onrender.com/ws/alerts");
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
     ws.onopen = () => setWsConnected(true);
@@ -275,14 +292,16 @@ export default function App() {
                 <div className="table-wrap">
                   <table>
                     <thead>
-                      <tr><th>Detector</th><th>Accuracy</th><th>F1</th><th>Data Source</th></tr>
+                      <tr><th>Detector</th><th>Accuracy</th><th>Macro F1</th><th>Macro Recall</th><th>Macro FPR</th><th>Data Source</th></tr>
                     </thead>
                     <tbody>
                       {Object.values(multiSummary?.intrusion_multiclass || {}).map((m) => (
                         <tr key={m.dataset}>
                           <td>IDS: {m.dataset_display} ({m.num_classes}-class)</td>
                           <td>{pct(m.accuracy)}</td>
-                          <td>{pct(m.macro_f1)} macro</td>
+                          <td>{pct(m.macro_f1)}</td>
+                          <td>{m.macro_recall == null ? "Not available" : pct(m.macro_recall)}</td>
+                          <td>{m.macro_fpr == null ? "Not available" : pct(m.macro_fpr)}</td>
                           <td><span className="badge ok">Real Dataset</span></td>
                         </tr>
                       ))}
@@ -291,9 +310,11 @@ export default function App() {
                           <td>Phishing URL Detector</td>
                           <td>{pct(multiSummary.phishing.accuracy)}</td>
                           <td>{pct(multiSummary.phishing.f1_score)}</td>
+                          <td>{pct(multiSummary.phishing.recall)}</td>
+                          <td>{typeof multiSummary.phishing.fpr === "number" ? pct(multiSummary.phishing.fpr) : "Not available"}</td>
                           <td>
                             <span className={`badge ${multiSummary.phishing.source === "real_public_dataset" ? "ok" : "warn"}`}>
-                              {multiSummary.phishing.source === "real_public_dataset" ? "Real Dataset" : "Demo Baseline"}
+                              {multiSummary.phishing.source === "real_public_dataset" ? "Real Dataset" : "Demo model: synthetic data"}
                             </span>
                           </td>
                         </tr>
@@ -303,9 +324,11 @@ export default function App() {
                           <td>Malware Telemetry Detector</td>
                           <td>{pct(multiSummary.malware.accuracy)}</td>
                           <td>{pct(multiSummary.malware.f1_score)}</td>
+                          <td>{pct(multiSummary.malware.recall)}</td>
+                          <td>{typeof multiSummary.malware.fpr === "number" ? pct(multiSummary.malware.fpr) : "Not available"}</td>
                           <td>
                             <span className={`badge ${multiSummary.malware.source === "real_public_dataset" ? "ok" : "warn"}`}>
-                              {multiSummary.malware.source === "real_public_dataset" ? "Real Dataset" : "Demo Baseline"}
+                              {multiSummary.malware.source === "real_public_dataset" ? "Real Dataset" : "Demo model: synthetic data"}
                             </span>
                           </td>
                         </tr>
@@ -551,46 +574,245 @@ export default function App() {
         )}
 
         {tab === "security" && (
-          <div className="grid-2">
-            <div className="card">
-              <h3>TLS / SSL Channel Encryption (Flower gRPC)</h3>
-              {tlsInfo?.tls_cert_present ? (
-                <div className="result-box" style={{ marginTop: 0 }}>
-                  <p><span className="badge ok">Active</span> {tlsInfo.protocol}</p>
-                  <p className="mono">Subject: {tlsInfo.subject}</p>
-                  <p className="mono">Issuer: {tlsInfo.issuer}</p>
-                  <p className="mono">Key Size: {tlsInfo.key_size_bits}-bit RSA</p>
-                  <p className="mono">SANs: {(tlsInfo.subject_alt_names || []).join(", ")}</p>
-                  <p className="muted">Valid until: {String(tlsInfo.valid_until || "").slice(0, 10)}</p>
+          <>
+            <div className="grid-2">
+              <div className="card">
+                <h3>TLS / SSL Channel Encryption (Flower gRPC)</h3>
+                {tlsInfo?.tls_cert_present ? (
+                  <div className="result-box" style={{ marginTop: 0 }}>
+                    <p><span className="badge ok">Active</span> {tlsInfo.protocol}</p>
+                    <p className="mono">Subject: {tlsInfo.subject}</p>
+                    <p className="mono">Issuer: {tlsInfo.issuer}</p>
+                    <p className="mono">Key Size: {tlsInfo.key_size_bits}-bit RSA</p>
+                    <p className="mono">SANs: {(tlsInfo.subject_alt_names || []).join(", ")}</p>
+                    <p className="muted">Valid until: {String(tlsInfo.valid_until || "").slice(0, 10)}</p>
+                  </div>
+                ) : (
+                  <p className="muted">No TLS certificate found. Run <span className="mono">python src/generate_tls_certs.py</span>.</p>
+                )}
+              </div>
+
+              <div className="card">
+                <h3>Threat Intelligence Reports & Deployment</h3>
+                <p className="muted">
+                  Download live aggregated reports covering all federated experiments, differential privacy budgets,
+                  malicious client quarantines, and multi-threat alerts.
+                </p>
+                <div className="actions" style={{ marginTop: 12 }}>
+                  <a className="btn primary" href="/api/reports/threat-intel?format=json" target="_blank" rel="noreferrer">
+                    Download JSON Report
+                  </a>
+                  <a className="btn" href="/api/reports/threat-intel?format=html" target="_blank" rel="noreferrer">
+                    Download HTML Report
+                  </a>
                 </div>
+                <div className="result-box">
+                  <strong>Database & DP Runtime</strong>
+                  <div className="muted" style={{ marginTop: 6 }}>
+                    Active Storage: <span className="mono">{overview?.storage?.engine}</span><br />
+                    Container Stack: <span className="mono">mongodb + fl-server (TLS) + 3 fl-clients + fastapi + react/nginx</span><br />
+                    Isolated DP Env:{" "}
+                    <span className={`badge ${dpSummary?.environment?.dp_venv_present === true ? "ok" : "warn"}`}>
+                      {dpSummary?.environment?.dp_venv_present === true
+                        ? "Available"
+                        : dpSummary?.environment?.dp_venv_present === false
+                        ? "Not Found"
+                        : "Unverified"}
+                    </span>{" "}
+                    <span className="mono">{dpSummary?.environment?.dp_venv_path || "Not available"}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid-2">
+              <div className="card">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                  <h3 style={{ margin: 0 }}>Privacy–Utility Trade-off (RDP ε vs. {dpMetric === "f1_score" ? "F1" : "Accuracy"})</h3>
+                  <select style={{ width: 150 }} value={dpMetric} onChange={(e) => setDpMetric(e.target.value)}>
+                    <option value="f1_score">Metric: F1</option>
+                    <option value="accuracy">Metric: Accuracy</option>
+                  </select>
+                </div>
+                <PrivacyUtilityChart
+                  dpRuns={dpSummary?.dp_runs || []}
+                  nonDpRuns={dpSummary?.non_dp_runs || []}
+                  metricKey={dpMetric}
+                />
+                <p className="muted" style={{ marginBottom: 0 }}>
+                  Blue = NSL-KDD | Green = CIC-IDS2017 | Purple = UNSW-NB15. Dashed lines show non-DP reference runs (not strictly matched).
+                </p>
+              </div>
+
+              <div className="card">
+                <h3>Cumulative Privacy Budget (ε) Over Rounds</h3>
+                <EpsilonCurveChart dpRuns={dpSummary?.dp_runs || []} />
+                <p className="muted" style={{ marginBottom: 0 }}>
+                  Tracks <span className="mono">max_client_epsilon_rdp</span> across training rounds. Lower ε indicates stronger privacy protection.
+                </p>
+              </div>
+            </div>
+
+            <div className="card">
+              <h2>Differential Privacy Experiments ({dpSummary?.counts?.dp_runs ?? 0})</h2>
+              <p className="muted">
+                All fields are loaded directly from saved result JSONs. Values not saved in older runs are shown as <strong>Not available</strong> rather than estimated or zeroed.
+              </p>
+              {(!dpSummary?.dp_runs || dpSummary.dp_runs.length === 0) ? (
+                <p className="muted">No DP-enabled experiment JSONs found under <span className="mono">results/trustfl/</span>.</p>
               ) : (
-                <p className="muted">No TLS certificate found. Run <span className="mono">python src/generate_tls_certs.py</span>.</p>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Experiment & Source</th>
+                        <th>DP</th>
+                        <th>ε (RDP)</th>
+                        <th>δ</th>
+                        <th>Noise / Clip</th>
+                        <th>Accountant</th>
+                        <th>Dataset / Split / Strategy</th>
+                        <th>Rounds / Clients</th>
+                        <th>Acc</th>
+                        <th>Prec</th>
+                        <th>Recall</th>
+                        <th>F1</th>
+                        <th>FPR</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dpSummary.dp_runs.map((r) => (
+                        <tr key={r.experiment}>
+                          <td>
+                            <div className="mono">{r.experiment}</div>
+                            <div className="muted mono" style={{ fontSize: 11 }}>{r.source_file}</div>
+                          </td>
+                          <td><span className="badge info">{r.dp_enabled ? "Enabled" : "Disabled"}</span></td>
+                          <td className="mono">{typeof r.dp_epsilon_rdp === "number" ? r.dp_epsilon_rdp.toFixed(2) : "Not available"}</td>
+                          <td className="mono">{typeof r.dp_delta === "number" ? r.dp_delta.toExponential(0) : "Not available"}</td>
+                          <td className="muted">
+                            Noise: {r.dp_noise_multiplier != null ? r.dp_noise_multiplier : "Not available"}<br />
+                            Clip: {r.dp_max_grad_norm != null ? r.dp_max_grad_norm : "Not available"}
+                          </td>
+                          <td className="muted">{r.dp_accountant || r.dp_accountant_inferred || "Not available"}</td>
+                          <td>
+                            {r.dataset_display} ({r.partition})<br />
+                            <span className="muted">{r.defense}</span>
+                          </td>
+                          <td className="mono">{r.rounds ?? "N/A"} / {r.num_clients ?? "N/A"}</td>
+                          <td>{pct(r.test_metrics?.accuracy)}</td>
+                          <td>{pct(r.test_metrics?.precision)}</td>
+                          <td>{pct(r.test_metrics?.recall)}</td>
+                          <td>{pct(r.test_metrics?.f1_score)}</td>
+                          <td>{pct(r.test_metrics?.fpr)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {dpSummary?.schema_gaps?.length > 0 && (
+                <div className="result-box" style={{ marginTop: 12 }}>
+                  <strong>Fields missing from existing saved DP JSONs</strong>
+                  <ul className="muted" style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                    {dpSummary.schema_gaps.map((g) => <li key={g}>{g}</li>)}
+                  </ul>
+                </div>
               )}
             </div>
 
             <div className="card">
-              <h3>Threat Intelligence Reports & Deployment</h3>
-              <p className="muted">
-                Download live aggregated reports covering all federated experiments, differential privacy budgets,
-                malicious client quarantines, and multi-threat alerts.
-              </p>
-              <div className="actions" style={{ marginTop: 12 }}>
-                <a className="btn primary" href="/api/reports/threat-intel?format=json" target="_blank" rel="noreferrer">
-                  Download JSON Report
-                </a>
-                <a className="btn" href="/api/reports/threat-intel?format=html" target="_blank" rel="noreferrer">
-                  Download HTML Report
-                </a>
-              </div>
-              <div className="result-box">
-                <strong>Database & Container Topology</strong>
-                <div className="muted" style={{ marginTop: 6 }}>
-                  Active Storage: <span className="mono">{overview?.storage?.engine}</span><br />
-                  Container Stack: <span className="mono">mongodb + fl-server (TLS) + 3 fl-clients + fastapi + react/nginx</span>
-                </div>
-              </div>
+              <h2>DP vs. Non-DP Comparison</h2>
+              {dpSummary?.matched_pairs?.length > 0 && (
+                <>
+                  <h3>Strictly Matched Pairs ({dpSummary.matched_pairs.length})</h3>
+                  <div className="table-wrap" style={{ marginBottom: 16 }}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>DP Run (ε)</th>
+                          <th>Matched Non-DP Run</th>
+                          <th>Δ Accuracy</th>
+                          <th>Δ Precision</th>
+                          <th>Δ Recall</th>
+                          <th>Δ F1</th>
+                          <th>Δ FPR</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dpSummary.matched_pairs.map((p) => (
+                          <tr key={`${p.dp_run.experiment}-${p.non_dp_run.experiment}`}>
+                            <td className="mono">{p.dp_run.experiment} (ε={p.dp_run.dp_epsilon_rdp?.toFixed(2)})</td>
+                            <td className="mono">{p.non_dp_run.experiment}</td>
+                            <td className="mono">{(p.delta_metrics.accuracy * 100).toFixed(2)} pp</td>
+                            <td className="mono">{(p.delta_metrics.precision * 100).toFixed(2)} pp</td>
+                            <td className="mono">{(p.delta_metrics.recall * 100).toFixed(2)} pp</td>
+                            <td className="mono">{(p.delta_metrics.f1_score * 100).toFixed(2)} pp</td>
+                            <td className="mono">{p.delta_metrics.fpr != null ? `${(p.delta_metrics.fpr * 100).toFixed(2)} pp` : "Not available"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              {(!dpSummary?.matched_pairs || dpSummary.matched_pairs.length === 0) && (
+                <p className="muted">
+                  <strong>No strictly matched DP vs. non-DP pair exists yet.</strong> Future DP runs that record matching dataset, partition, defense, rounds, client count, seed, and attack configuration will appear automatically above.
+                </p>
+              )}
+
+              {dpSummary?.reference_pairs?.length > 0 && (
+                <>
+                  <h3 style={{ marginTop: 12 }}>Same-Dataset Reference Comparisons (Not Strictly Matched)</h3>
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>DP Run</th>
+                          <th>Non-DP Reference</th>
+                          <th>DP Acc / F1 / FPR</th>
+                          <th>Non-DP Acc / F1 / FPR</th>
+                          <th>Why Not Strictly Matched</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dpSummary.reference_pairs.map((p) => (
+                          <tr key={`${p.dp_run.experiment}-${p.non_dp_run.experiment}`}>
+                            <td>
+                              <div className="mono">{p.dp_run.experiment}</div>
+                              <div className="muted mono" style={{ fontSize: 11 }}>
+                                {p.dp_run.partition}, ε={p.dp_run.dp_epsilon_rdp?.toFixed(2)}, {p.dp_run.source_file}
+                              </div>
+                            </td>
+                            <td>
+                              <div className="mono">{p.non_dp_run.experiment}</div>
+                              <div className="muted mono" style={{ fontSize: 11 }}>
+                                {p.non_dp_run.partition}, {p.non_dp_run.source_file}
+                              </div>
+                            </td>
+                            <td className="mono">
+                              {pct(p.dp_run.test_metrics?.accuracy)} / {pct(p.dp_run.test_metrics?.f1_score)} / {pct(p.dp_run.test_metrics?.fpr)}
+                            </td>
+                            <td className="mono">
+                              {pct(p.non_dp_run.test_metrics?.accuracy)} / {pct(p.non_dp_run.test_metrics?.f1_score)} / {pct(p.non_dp_run.test_metrics?.fpr)}
+                            </td>
+                            <td>
+                              <span className="badge warn">Not matched</span>
+                              <div className="muted" style={{ marginTop: 4 }}>
+                                {p.mismatch_reasons.join("; ")}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </div>
-          </div>
+          </>
         )}
       </main>
     </div>

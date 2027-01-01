@@ -18,9 +18,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from inference import predict_intrusion, predict_malware, predict_url
-from reports import build_html_report, build_json_report
-from storage import (
+from .inference import predict_intrusion, predict_malware, predict_url
+from .reports import build_html_report, build_json_report
+from .storage import (
     backend_status,
     clear_collection,
     insert_document,
@@ -32,6 +32,7 @@ from storage import (
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 CERTS = ROOT / "certs"
+DP_VENV_PYTHON = Path(r"C:\Users\admin\Desktop\trustfl-ids-dp-venv\Scripts\python.exe")
 
 app = FastAPI(
     title="TrustFL-IDS API",
@@ -115,18 +116,79 @@ def _read_tls_info() -> dict:
         return {"tls_cert_present": False, "error": str(exc)}
 
 
+def _compute_fpr(confusion_matrix: Any) -> float | None:
+    if (
+        not isinstance(confusion_matrix, list)
+        or len(confusion_matrix) != 2
+        or not isinstance(confusion_matrix[0], list)
+        or len(confusion_matrix[0]) < 2
+    ):
+        return None
+    tn, fp = confusion_matrix[0][0], confusion_matrix[0][1]
+    denom = tn + fp
+    if not isinstance(tn, (int, float)) or not isinstance(fp, (int, float)) or denom <= 0:
+        return None
+    return float(fp / denom)
+
+
+def _normalize_trustfl_summary(data: dict, path: Path) -> dict | None:
+    if not isinstance(data, dict) or "summary" not in data or not isinstance(data["summary"], dict):
+        return None
+    s = dict(data["summary"])
+    if "test_metrics" not in s or not isinstance(s["test_metrics"], dict):
+        return None
+    tm = dict(s["test_metrics"])
+    tm["fpr"] = _compute_fpr(tm.get("confusion_matrix"))
+    s["test_metrics"] = tm
+
+    rel = path.relative_to(ROOT).as_posix()
+    s["source_file"] = rel
+    s["group"] = "validation" if "/validation/" in rel else "trustfl_v2"
+
+    # Extract per-round epsilon curve from saved rounds if available
+    rounds = data.get("rounds") or []
+    s["epsilon_curve"] = [
+        {
+            "round": int(r.get("round", idx + 1)),
+            "epsilon": float(r["max_client_epsilon_rdp"]) if isinstance(r.get("max_client_epsilon_rdp"), (int, float)) else None,
+            "global_val_f1": float(r["global_val_f1"]) if isinstance(r.get("global_val_f1"), (int, float)) else None,
+        }
+        for idx, r in enumerate(rounds)
+        if isinstance(r, dict)
+    ]
+
+    # Expose DP & run-config metadata strictly from saved data (None when absent)
+    s["dp_noise_multiplier"] = s.get("dp_noise_multiplier", s.get("noise_multiplier"))
+    s["dp_max_grad_norm"] = s.get("dp_max_grad_norm", s.get("max_grad_norm"))
+    s["dp_accountant"] = s.get("dp_accountant", s.get("privacy_accountant"))
+    s["dp_accountant_inferred"] = (
+        "RDP (implied by dp_epsilon_rdp)"
+        if s.get("dp_enabled") and not s["dp_accountant"] and s.get("dp_epsilon_rdp") is not None
+        else None
+    )
+    s["seed"] = s.get("seed")
+    s["attack"] = s.get("attack")
+    s["poison_client"] = s.get("poison_client")
+    s["attack_start_round"] = s.get("attack_start_round")
+    return s
+
+
+def _collect_trustfl_paths() -> list[Path]:
+    tfl_dir = RESULTS / "trustfl"
+    if not tfl_dir.exists():
+        return []
+    return sorted(tfl_dir.rglob("*.json"))
+
+
 def _collect_all_experiments() -> list[dict]:
     items: list[dict] = []
 
-    # 1. Unified TrustFL runs (TLS + DP + Isolation)
-    tfl_dir = RESULTS / "trustfl"
-    if tfl_dir.exists():
-        for path in sorted(tfl_dir.glob("*.json")):
-            data = _load_json(path)
-            if data and "summary" in data:
-                s = dict(data["summary"])
-                s["group"] = "trustfl_v2"
-                items.append(s)
+    # 1. Unified TrustFL runs (top-level + validation subfolders; skips non-run summary files)
+    for path in _collect_trustfl_paths():
+        data = _load_json(path)
+        norm = _normalize_trustfl_summary(data, path) if data else None
+        if norm:
+            items.append(norm)
 
     # 2. Legacy baseline/federated/DP/trust runs
     legacy_specs = [
@@ -148,11 +210,17 @@ def _collect_all_experiments() -> list[dict]:
             {
                 "experiment": exp_id,
                 "group": "legacy",
+                "source_file": f"results/{fname}",
                 "dataset": ds_name.lower().replace("-", "_"),
                 "dataset_display": ds_name,
                 "partition": part,
                 "defense": defense,
                 "dp_enabled": dp,
+                "dp_epsilon_rdp": None,
+                "dp_delta": None,
+                "dp_noise_multiplier": None,
+                "dp_max_grad_norm": None,
+                "dp_accountant": None,
                 "tls_enabled": False,
                 "quarantined_clients": [],
                 "num_alerts": 0,
@@ -162,6 +230,7 @@ def _collect_all_experiments() -> list[dict]:
                     "recall": float(m.get("recall", 0.0)),
                     "f1_score": float(m.get("f1_score", 0.0)),
                     "confusion_matrix": m.get("confusion_matrix", [[0, 0], [0, 0]]),
+                    "fpr": _compute_fpr(m.get("confusion_matrix")),
                 },
             }
         )
@@ -186,11 +255,17 @@ def _collect_all_experiments() -> list[dict]:
             {
                 "experiment": exp_id,
                 "group": "legacy",
+                "source_file": f"results/cicids2017/{fname}",
                 "dataset": "cicids2017",
                 "dataset_display": "CIC-IDS2017",
                 "partition": part,
                 "defense": defense,
                 "dp_enabled": False,
+                "dp_epsilon_rdp": None,
+                "dp_delta": None,
+                "dp_noise_multiplier": None,
+                "dp_max_grad_norm": None,
+                "dp_accountant": None,
                 "tls_enabled": False,
                 "quarantined_clients": [],
                 "num_alerts": 0,
@@ -200,6 +275,7 @@ def _collect_all_experiments() -> list[dict]:
                     "recall": float(m.get("recall", 0.0)),
                     "f1_score": float(m.get("f1_score", 0.0)),
                     "confusion_matrix": m.get("confusion_matrix", [[0, 0], [0, 0]]),
+                    "fpr": _compute_fpr(m.get("confusion_matrix")),
                 },
             }
         )
@@ -277,11 +353,146 @@ def list_experiments(dataset: str | None = None):
 
 @app.get("/api/experiments/{experiment_id}")
 def get_experiment(experiment_id: str):
-    path = RESULTS / "trustfl" / f"{experiment_id}.json"
-    data = _load_json(path)
-    if data:
+    direct = RESULTS / "trustfl" / f"{experiment_id}.json"
+    data = _load_json(direct)
+    if data and "summary" in data:
         return data
+    for path in _collect_trustfl_paths():
+        if path.stem == experiment_id:
+            data = _load_json(path)
+            if data and "summary" in data:
+                return data
     raise HTTPException(status_code=404, detail=f"Detailed TrustFL history not found for '{experiment_id}'")
+
+
+def _compare_pair_reasons(dp_run: dict, non_dp_run: dict) -> tuple[bool, list[str]]:
+    reasons: list[str] = []
+    for field, label in (
+        ("dataset", "dataset"),
+        ("partition", "partition"),
+        ("defense", "defense strategy"),
+        ("rounds", "rounds"),
+        ("num_clients", "client count"),
+        ("tls_enabled", "TLS setting"),
+    ):
+        if dp_run.get(field) != non_dp_run.get(field):
+            reasons.append(f"{label} differs ({dp_run.get(field)} vs {non_dp_run.get(field)})")
+
+    # Check reproducibility fields that may not be recorded in older JSONs
+    for field, label in (
+        ("seed", "seed"),
+        ("attack", "attack"),
+        ("poison_client", "poisoned client"),
+        ("attack_start_round", "attack start round"),
+    ):
+        dv, nv = dp_run.get(field), non_dp_run.get(field)
+        if dv is None or nv is None:
+            reasons.append(f"{label} not recorded in JSON")
+        elif dv != nv:
+            reasons.append(f"{label} differs ({dv} vs {nv})")
+
+    return (len(reasons) == 0, reasons)
+
+
+def _check_dp_venv() -> dict:
+    try:
+        present = DP_VENV_PYTHON.exists()
+        status = "available" if present else "not_found"
+    except OSError:
+        present = None
+        status = "unknown_permission_denied"
+    return {
+        "dp_venv_path": str(DP_VENV_PYTHON.parent.parent),
+        "dp_venv_present": present,
+        "status": status,
+        "note": "Isolated DP environment (leaves .venv untouched). Future DP runs executed with this interpreter are picked up automatically when saved under results/trustfl/.",
+    }
+
+
+@app.get("/api/dp/summary")
+def dp_summary():
+    experiments = _collect_all_experiments()
+    tfl_runs = [e for e in experiments if e.get("group") in ("trustfl_v2", "validation")]
+    dp_runs = [e for e in tfl_runs if e.get("dp_enabled")]
+    non_dp_runs = [e for e in tfl_runs if not e.get("dp_enabled")]
+
+    matched_pairs: list[dict] = []
+    reference_pairs: list[dict] = []
+
+    for dp_run in dp_runs:
+        same_ds = [n for n in non_dp_runs if n.get("dataset") == dp_run.get("dataset")]
+        found_strict = False
+        for non_dp_run in same_ds:
+            strict, reasons = _compare_pair_reasons(dp_run, non_dp_run)
+            if strict:
+                found_strict = True
+                matched_pairs.append(
+                    {
+                        "strict_match": True,
+                        "mismatch_reasons": [],
+                        "dp_run": dp_run,
+                        "non_dp_run": non_dp_run,
+                        "delta_metrics": {
+                            "accuracy": dp_run["test_metrics"]["accuracy"] - non_dp_run["test_metrics"]["accuracy"],
+                            "precision": dp_run["test_metrics"]["precision"] - non_dp_run["test_metrics"]["precision"],
+                            "recall": dp_run["test_metrics"]["recall"] - non_dp_run["test_metrics"]["recall"],
+                            "f1_score": dp_run["test_metrics"]["f1_score"] - non_dp_run["test_metrics"]["f1_score"],
+                            "fpr": (
+                                dp_run["test_metrics"]["fpr"] - non_dp_run["test_metrics"]["fpr"]
+                                if dp_run["test_metrics"].get("fpr") is not None
+                                and non_dp_run["test_metrics"].get("fpr") is not None
+                                else None
+                            ),
+                        },
+                    }
+                )
+        if not found_strict and same_ds:
+            # Prefer closest same-dataset reference run (fewest mismatch reasons)
+            best = min(
+                ((non_dp_run, _compare_pair_reasons(dp_run, non_dp_run)[1]) for non_dp_run in same_ds),
+                key=lambda x: len(x[1]),
+            )
+            non_dp_run, reasons = best
+            reference_pairs.append(
+                {
+                    "strict_match": False,
+                    "mismatch_reasons": reasons,
+                    "dp_run": dp_run,
+                    "non_dp_run": non_dp_run,
+                    "delta_metrics": {
+                        "accuracy": dp_run["test_metrics"]["accuracy"] - non_dp_run["test_metrics"]["accuracy"],
+                        "precision": dp_run["test_metrics"]["precision"] - non_dp_run["test_metrics"]["precision"],
+                        "recall": dp_run["test_metrics"]["recall"] - non_dp_run["test_metrics"]["recall"],
+                        "f1_score": dp_run["test_metrics"]["f1_score"] - non_dp_run["test_metrics"]["f1_score"],
+                        "fpr": (
+                            dp_run["test_metrics"]["fpr"] - non_dp_run["test_metrics"]["fpr"]
+                            if dp_run["test_metrics"].get("fpr") is not None
+                            and non_dp_run["test_metrics"].get("fpr") is not None
+                            else None
+                        ),
+                    },
+                }
+            )
+
+    return {
+        "environment": _check_dp_venv(),
+        "counts": {
+            "dp_runs": len(dp_runs),
+            "non_dp_runs": len(non_dp_runs),
+            "strict_matched_pairs": len(matched_pairs),
+            "reference_pairs": len(reference_pairs),
+        },
+        "dp_runs": dp_runs,
+        "non_dp_runs": non_dp_runs,
+        "matched_pairs": matched_pairs,
+        "reference_pairs": reference_pairs,
+        "schema_gaps": [
+            "dp_noise_multiplier (not saved in existing JSONs; shown as Not available)",
+            "dp_max_grad_norm (not saved in existing JSONs; shown as Not available)",
+            "dp_accountant (not explicitly saved in existing JSONs; RDP is implied by dp_epsilon_rdp)",
+            "seed / attack / poison_client / attack_start_round (not saved in existing JSONs)",
+        ],
+    }
 
 
 @app.get("/api/multi-threat/summary")

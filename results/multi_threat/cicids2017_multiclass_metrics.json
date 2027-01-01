@@ -22,37 +22,74 @@
       "precision": 0.9938782859200577,
       "recall": 0.92,
       "f1_score": 0.9555132421672148,
-      "support": 6000
+      "fpr": 0.0018475248600771613,
+      "support": 6000,
+      "tp": 5520,
+      "fp": 34,
+      "fn": 480,
+      "tn": 18369
     },
     "Botnet": {
       "precision": 0.7291280148423006,
       "recall": 1.0,
       "f1_score": 0.8433476394849786,
-      "support": 393
+      "fpr": 0.0060807996668054975,
+      "support": 393,
+      "tp": 393,
+      "fp": 146,
+      "fn": 0,
+      "tn": 23864
     },
     "DDoS": {
       "precision": 0.9805428384565075,
       "recall": 0.9995,
       "f1_score": 0.9899306701881809,
-      "support": 6000
+      "fpr": 0.006466337010270064,
+      "support": 6000,
+      "tp": 5997,
+      "fp": 119,
+      "fn": 3,
+      "tn": 18284
     },
     "DoS": {
       "precision": 0.9843544137022397,
       "recall": 0.9961666666666666,
       "f1_score": 0.9902253147779987,
-      "support": 6000
+      "fpr": 0.00516220181492148,
+      "support": 6000,
+      "tp": 5977,
+      "fp": 95,
+      "fn": 23,
+      "tn": 18308
     },
     "Infiltration_Other": {
       "precision": 0.4,
       "recall": 0.6,
       "f1_score": 0.48,
-      "support": 10
+      "fpr": 0.00036895830771122864,
+      "support": 10,
+      "tp": 6,
+      "fp": 9,
+      "fn": 4,
+      "tn": 24384
     },
     "PortScan": {
       "precision": 0.9806779105943999,
       "recall": 0.9981666666666666,
       "f1_score": 0.9893450070207318,
-      "support": 6000
+      "fpr": 0.006411998043797207,
+      "support": 6000,
+      "tp": 5989,
+      "fp": 118,
+      "fn": 11,
+      "tn": 18285
     }
-  }
+  },
+  "macro_precision": 0.8447635772525843,
+  "macro_recall": 0.9189722222222221,
+  "macro_fpr": 0.004389636617263773,
+  "confusion_matrix": null,
+  "confusion_matrix_available": false,
+  "metrics_source": "exact_from_saved_per_class_metrics",
+  "confusion_matrix_note": "Original test source data/cicids2017/interim/cicids2017_sampled_v1.csv is absent; full 6x6 confusion_matrix is unavailable and left null. One-vs-rest TP/FP/FN/TN/FPR and macro_precision/macro_recall/macro_fpr are algebraically exact from saved per-class precision/recall/support (verified TP+FP=24,403 and TP/N=accuracy)."
 }
