@@ -177,7 +177,9 @@ export default function App() {
             >
               <span>{t.label}</span>
               {t.id === "alerts" && unackCount > 0 && (
-                <span className="badge danger">{unackCount}</span>
+                <span className={`badge ${m.status === "Implemented" ? "ok" : "warn"}`}>
+  {m.status}
+</span>
               )}
             </button>
           ))}
