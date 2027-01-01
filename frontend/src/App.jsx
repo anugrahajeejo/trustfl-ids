@@ -177,10 +177,8 @@ export default function App() {
             >
               <span>{t.label}</span>
               {t.id === "alerts" && unackCount > 0 && (
-                <span className={`badge ${m.status === "Implemented" ? "ok" : "warn"}`}>
-  {m.status}
-</span>
-              )}
+  <span className="badge danger">{unackCount}</span>
+)}
             </button>
           ))}
         </nav>
@@ -257,7 +255,9 @@ export default function App() {
                   <div key={m.module} className="result-box" style={{ marginTop: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                       <strong>{m.module}</strong>
-                      <span className="badge ok">{m.status}</span>
+                      <span className={`badge ${m.status === "Implemented" ? "ok" : "warn"}`}>
+  {m.status}
+</span>
                     </div>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.name}</div>
                     <div className="muted">{m.detail}</div>
