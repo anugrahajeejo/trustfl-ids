@@ -1,7 +1,10 @@
+
+import argparse
 import json
 from pathlib import Path
 
 import flwr as fl
+import torch
 from flwr.server import ServerConfig
 from flwr.server.strategy import FedAvg
 
@@ -25,13 +28,35 @@ class SavingFedAvg(FedAvg):
         aggregated, metrics = super().aggregate_fit(
             server_round, results, failures
         )
+
         if aggregated is not None:
             self.final_parameters = aggregated
+
         return aggregated, metrics
 
 
 def main():
-    import torch
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--partition",
+        choices=["iid", "non_iid"],
+        default="iid",
+    )
+
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+    )
+
+    args = parser.parse_args()
+
+    partition = args.partition
+    seed = args.seed
+
+    # Reproducible server-side model initialization
+    torch.manual_seed(seed)
 
     MODELS.mkdir(parents=True, exist_ok=True)
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -52,7 +77,7 @@ def main():
 
     print(
         f"Starting federated server: {NUM_CLIENTS} clients, "
-        f"{NUM_ROUNDS} rounds",
+        f"{NUM_ROUNDS} rounds, partition={partition}, seed={seed}",
         flush=True,
     )
 
@@ -66,30 +91,39 @@ def main():
         final_arrays = fl.common.parameters_to_ndarrays(
             strategy.final_parameters
         )
+
         final_model = IDSNet()
         set_parameters(final_model, final_arrays)
 
-        torch.save(
-            final_model.state_dict(),
-            MODELS / "federated_iid.pt",
+        model_path = (
+            MODELS / f"federated_{partition}_seed_{seed}.pt"
         )
-        print(f"Global model saved to {MODELS / 'federated_iid.pt'}")
+
+        torch.save(final_model.state_dict(), model_path)
+
+        print(f"Global model saved to {model_path}")
+
     else:
         print("WARNING: No aggregated model parameters were received.")
 
     metrics = {
         "num_clients": NUM_CLIENTS,
         "num_rounds": NUM_ROUNDS,
-        "partition": "iid",
+        "partition": partition,
+        "seed": seed,
         "losses_distributed": history.losses_distributed,
         "metrics_distributed": history.metrics_distributed,
     }
 
-    with open(RESULTS / "fl_history_iid.json", "w") as f:
+    history_path = (
+        RESULTS / f"fl_history_{partition}_seed_{seed}.json"
+    )
+
+    with open(history_path, "w") as f:
         json.dump(metrics, f, indent=2, default=str)
 
     print("Federated training finished.")
-    print(f"History saved to {RESULTS / 'fl_history_iid.json'}")
+    print(f"History saved to {history_path}")
 
 
 if __name__ == "__main__":
