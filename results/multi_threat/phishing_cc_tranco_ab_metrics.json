@@ -1,0 +1,4096 @@
+{
+  "module": "phishing_cc_tranco_ab_experiment",
+  "experiment_id": "cc_tranco_ab_v1",
+  "created_at": "2027-01-01T17:51:23.463519+00:00",
+  "promoted_to_live_scanner": false,
+  "active_production_model_modified": false,
+  "target_90_plus_all_metrics_met": false,
+  "training_config": {
+    "estimator": "RandomForestClassifier",
+    "n_estimators": 150,
+    "max_depth": 20,
+    "min_samples_leaf": 5,
+    "random_state": 42,
+    "outer_test_size": 0.25,
+    "inner_val_size": 0.2,
+    "joblib_compress": 3,
+    "sklearn_version": "1.6.1",
+    "extractor_version": "v2_scheme_free",
+    "model_feature_count": 19,
+    "model_feature_names": [
+      "url_length",
+      "hostname_length",
+      "path_length",
+      "query_param_count",
+      "dot_count",
+      "hyphen_count",
+      "underscore_count",
+      "at_symbol_count",
+      "double_slash_in_path",
+      "digit_ratio",
+      "special_char_ratio",
+      "has_ip_host",
+      "has_port",
+      "subdomain_depth",
+      "suspicious_keyword_count",
+      "is_shortener",
+      "has_risky_tld",
+      "url_entropy",
+      "has_punycode"
+    ],
+    "excluded_model_features": [
+      "has_https"
+    ]
+  },
+  "dataset_provenance": {
+    "phiusiil": {
+      "file": "data/phishing/PhiUSIIL_Phishing_URL_Dataset.csv",
+      "rows_raw": 235795
+    },
+    "kaggle_malicious_urls": {
+      "file": "data/phishing/malicious_phish.csv",
+      "rows_raw": 651191
+    },
+    "commoncrawl_tranco": {
+      "file": "data/phishing/cc_tranco_legit.csv",
+      "manifest": "data/phishing/cc_tranco_manifest.json",
+      "cc_crawl_id": "CC-MAIN-2026-51",
+      "tranco_list_id": "Q3JJ4",
+      "csv_sha256": "dfe8dc82ac55814057e2b5af2e159443c103c1d45f5b30599c5cc0d30ae96255",
+      "label_role": "legitimate_only (label=0)"
+    }
+  },
+  "cleaning": {
+    "phiusiil_kaggle": {
+      "final_clean_rows": 739893,
+      "canonical_conflicts_dropped": 4063,
+      "canonical_dups_removed": 9235
+    },
+    "commoncrawl_tranco": {
+      "raw_rows": 31713,
+      "raw_unique_domains": 11244,
+      "drop_duplicate_url": 0,
+      "drop_risky_tld": 217,
+      "drop_spam_adult_gambling": 571,
+      "drop_open_redirect": 99,
+      "drop_challenge_interstitial": 11,
+      "drop_non_standard_port": 42,
+      "drop_multi_tenant_ugc_audit": 61,
+      "kept_rows": 30712,
+      "kept_unique_domains": 10946,
+      "total_dropped": 1001,
+      "kept_urls_with_auth_keywords": 843,
+      "drop_dup_canonical_vs_pk": 0,
+      "drop_overlap_pk_malicious_domain": 0,
+      "drop_overlap_pk_outer_test_domain": 1561,
+      "drop_overlap_pk_outer_train_domain": 4836,
+      "usable_rows_disjoint_from_all_pk": 24315,
+      "usable_unique_domains_disjoint_from_all_pk": 8747
+    }
+  },
+  "splits": {
+    "pk_outer_train_records": 535316,
+    "pk_inner_train_records_before_undersampling": 441126,
+    "pk_inner_train_balanced_A_records": 208968,
+    "pk_inner_val_records": 94190,
+    "pk_outer_test_records_untouched": 204577,
+    "pk_outer_test_legitimate": 159139,
+    "pk_outer_test_phishing": 45438,
+    "cc_usable_rows": 24315,
+    "cc_inner_train_records": 14576,
+    "cc_inner_val_records": 3684,
+    "cc_outer_test_records_untouched": 6055,
+    "domain_counts": {
+      "pk_in_tr": 183593,
+      "pk_in_val": 45899,
+      "pk_outer_te": 76498,
+      "cc_in_tr": 5248,
+      "cc_in_val": 1312,
+      "cc_outer_te": 2187
+    },
+    "pairwise_domain_overlap_checks": {
+      "pk_in_tr_vs_pk_in_val": 0,
+      "pk_in_tr_vs_pk_outer_te": 0,
+      "pk_in_tr_vs_cc_in_tr": 0,
+      "pk_in_tr_vs_cc_in_val": 0,
+      "pk_in_tr_vs_cc_outer_te": 0,
+      "pk_in_val_vs_pk_outer_te": 0,
+      "pk_in_val_vs_cc_in_tr": 0,
+      "pk_in_val_vs_cc_in_val": 0,
+      "pk_in_val_vs_cc_outer_te": 0,
+      "pk_outer_te_vs_cc_in_tr": 0,
+      "pk_outer_te_vs_cc_in_val": 0,
+      "pk_outer_te_vs_cc_outer_te": 0,
+      "cc_in_tr_vs_cc_in_val": 0,
+      "cc_in_tr_vs_cc_outer_te": 0,
+      "cc_in_val_vs_cc_outer_te": 0
+    },
+    "undersampling_inner_train_only": {
+      "strategy": "deterministic_random_undersampling_4_source_class_groups",
+      "applied_to": "outer_training_partition_only",
+      "test_set_modified": false,
+      "random_state": 42,
+      "target_per_group": 52242,
+      "counts_before": {
+        "kaggle_benign": 247660,
+        "kaggle_phishing": 52242,
+        "phiusiil_legitimate": 80990,
+        "phiusiil_phishing": 60234
+      },
+      "counts_after": {
+        "kaggle_benign": 52242,
+        "kaggle_phishing": 52242,
+        "phiusiil_legitimate": 52242,
+        "phiusiil_phishing": 52242
+      },
+      "total_before": 441126,
+      "total_after": 208968
+    }
+  },
+  "active_production_reference": {
+    "model_path": "models/multi_threat/phishing_rf_real_balanced.joblib",
+    "metrics_path": "results/multi_threat/phishing_real_balanced_metrics.json",
+    "threshold": 0.6,
+    "test_metrics": {
+      "records": 204577,
+      "accuracy": 0.8134736553962567,
+      "precision": 0.5619331234578405,
+      "recall": 0.7267485364672741,
+      "f1_score": 0.6338013300960625,
+      "fpr": 0.16176424383714866,
+      "roc_auc": 0.8546216702330945,
+      "confusion_matrix": [
+        [
+          133396,
+          25743
+        ],
+        [
+          12416,
+          33022
+        ]
+      ]
+    }
+  },
+  "variants": {
+    "A_baseline": {
+      "description": "PhiUSIIL + Kaggle 4-group balanced (50/50)",
+      "train_records": 208968,
+      "train_legitimate": 104484,
+      "train_phishing": 104484,
+      "train_legit_share": 0.5,
+      "fit_duration_seconds": 6.192,
+      "validation_metrics_at_0_60": {
+        "pk_val": {
+          "records": 94190,
+          "accuracy": 0.8506104682025692,
+          "precision": 0.7491574188244965,
+          "recall": 0.695819812941401,
+          "f1_score": 0.7215042058386937,
+          "fpr": 0.08975659974998161,
+          "roc_auc": 0.8905648559064944,
+          "confusion_matrix": [
+            [
+              61892,
+              6103
+            ],
+            [
+              7968,
+              18227
+            ]
+          ],
+          "tn": 61892,
+          "fp": 6103,
+          "fn": 7968,
+          "tp": 18227
+        },
+        "cc_val": {
+          "records": 3684,
+          "overall_fpr": 0.3783930510314875,
+          "false_positives": 1394,
+          "by_bucket": {
+            "deep_path": {
+              "records": 1332,
+              "fpr": 0.23423423423423423
+            },
+            "homepage": {
+              "records": 157,
+              "fpr": 0.3248407643312102
+            },
+            "non_www_subdomain": {
+              "records": 1377,
+              "fpr": 0.5671750181554103
+            },
+            "query_param": {
+              "records": 394,
+              "fpr": 0.22081218274111675
+            },
+            "shallow_path": {
+              "records": 424,
+              "fpr": 0.38443396226415094
+            }
+          },
+          "deep_path_www_fpr": 0.4010416666666667,
+          "deep_path_www_records": 768,
+          "deep_path_bare_fpr": 0.0070921985815602835,
+          "deep_path_bare_records": 564
+        },
+        "combined_val": {
+          "records": 97874,
+          "accuracy": 0.8419907227660053,
+          "precision": 0.7085600995179598,
+          "recall": 0.695819812941401,
+          "f1_score": 0.7021321674146266,
+          "fpr": 0.10459130289206044,
+          "roc_auc": 0.8827925484128766,
+          "confusion_matrix": [
+            [
+              64182,
+              7497
+            ],
+            [
+              7968,
+              18227
+            ]
+          ],
+          "tn": 64182,
+          "fp": 7497,
+          "fn": 7968,
+          "tp": 18227
+        }
+      },
+      "calibration_pk_val": {
+        "best_f1": {
+          "threshold": 0.54,
+          "records": 94190,
+          "accuracy": 0.8460983119227095,
+          "precision": 0.7202454911706013,
+          "recall": 0.7302538652414583,
+          "f1_score": 0.7252151495621185,
+          "fpr": 0.10927274064269432,
+          "roc_auc": 0.8905648559064944,
+          "confusion_matrix": [
+            [
+              60565,
+              7430
+            ],
+            [
+              7066,
+              19129
+            ]
+          ],
+          "tn": 60565,
+          "fp": 7430,
+          "fn": 7066,
+          "tp": 19129
+        },
+        "best_recall_fpr_le_10": {
+          "threshold": 0.58,
+          "records": 94190,
+          "accuracy": 0.850047775772375,
+          "precision": 0.7409862247953684,
+          "recall": 0.7084558121778965,
+          "f1_score": 0.7243559718969556,
+          "fpr": 0.095404073828958,
+          "roc_auc": 0.8905648559064944,
+          "confusion_matrix": [
+            [
+              61508,
+              6487
+            ],
+            [
+              7637,
+              18558
+            ]
+          ],
+          "tn": 61508,
+          "fp": 6487,
+          "fn": 7637,
+          "tp": 18558
+        },
+        "best_recall_fpr_le_15": {
+          "threshold": 0.46,
+          "records": 94190,
+          "accuracy": 0.8334430406624908,
+          "precision": 0.674147246991746,
+          "recall": 0.776369536171025,
+          "f1_score": 0.721656435186828,
+          "fpr": 0.14456945363629678,
+          "roc_auc": 0.8905648559064944,
+          "confusion_matrix": [
+            [
+              58165,
+              9830
+            ],
+            [
+              5858,
+              20337
+            ]
+          ],
+          "tn": 58165,
+          "fp": 9830,
+          "fn": 5858,
+          "tp": 20337
+        },
+        "grid_sample": [
+          {
+            "threshold": 0.3,
+            "records": 94190,
+            "accuracy": 0.7713133028983968,
+            "precision": 0.558610964216464,
+            "recall": 0.8468410001908762,
+            "f1_score": 0.6731708797378084,
+            "fpr": 0.25778366056327673,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                50467,
+                17528
+              ],
+              [
+                4012,
+                22183
+              ]
+            ],
+            "tn": 50467,
+            "fp": 17528,
+            "fn": 4012,
+            "tp": 22183
+          },
+          {
+            "threshold": 0.4,
+            "records": 94190,
+            "accuracy": 0.816445482535301,
+            "precision": 0.634280200229178,
+            "recall": 0.8029776674937965,
+            "f1_score": 0.7087285408629143,
+            "fpr": 0.17836605632767116,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                55867,
+                12128
+              ],
+              [
+                5161,
+                21034
+              ]
+            ],
+            "tn": 55867,
+            "fp": 12128,
+            "fn": 5161,
+            "tp": 21034
+          },
+          {
+            "threshold": 0.5,
+            "records": 94190,
+            "accuracy": 0.840174116148211,
+            "precision": 0.6968165918807193,
+            "recall": 0.7528917732391678,
+            "f1_score": 0.7237696796212705,
+            "fpr": 0.12620045591587617,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                59414,
+                8581
+              ],
+              [
+                6473,
+                19722
+              ]
+            ],
+            "tn": 59414,
+            "fp": 8581,
+            "fn": 6473,
+            "tp": 19722
+          },
+          {
+            "threshold": 0.56,
+            "records": 94190,
+            "accuracy": 0.8479456417878756,
+            "precision": 0.7304273570624539,
+            "recall": 0.7183813704905516,
+            "f1_score": 0.7243542861542015,
+            "fpr": 0.10213986322523715,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                61050,
+                6945
+              ],
+              [
+                7377,
+                18818
+              ]
+            ],
+            "tn": 61050,
+            "fp": 6945,
+            "fn": 7377,
+            "tp": 18818
+          },
+          {
+            "threshold": 0.6,
+            "records": 94190,
+            "accuracy": 0.8506104682025692,
+            "precision": 0.7491574188244965,
+            "recall": 0.695819812941401,
+            "f1_score": 0.7215042058386937,
+            "fpr": 0.08975659974998161,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                61892,
+                6103
+              ],
+              [
+                7968,
+                18227
+              ]
+            ],
+            "tn": 61892,
+            "fp": 6103,
+            "fn": 7968,
+            "tp": 18227
+          },
+          {
+            "threshold": 0.64,
+            "records": 94190,
+            "accuracy": 0.8523410128463743,
+            "precision": 0.7675623883977178,
+            "recall": 0.6728001527008971,
+            "f1_score": 0.7170640410122874,
+            "fpr": 0.07849106551952349,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                62658,
+                5337
+              ],
+              [
+                8571,
+                17624
+              ]
+            ],
+            "tn": 62658,
+            "fp": 5337,
+            "fn": 8571,
+            "tp": 17624
+          },
+          {
+            "threshold": 0.7,
+            "records": 94190,
+            "accuracy": 0.8535937997664296,
+            "precision": 0.7981541123876364,
+            "recall": 0.6338614239358656,
+            "f1_score": 0.7065832588620793,
+            "fpr": 0.06175454077505699,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                63796,
+                4199
+              ],
+              [
+                9591,
+                16604
+              ]
+            ],
+            "tn": 63796,
+            "fp": 4199,
+            "fn": 9591,
+            "tp": 16604
+          },
+          {
+            "threshold": 0.8,
+            "records": 94190,
+            "accuracy": 0.8443040662490711,
+            "precision": 0.8579855936413313,
+            "recall": 0.527467073869059,
+            "f1_score": 0.6533014964892787,
+            "fpr": 0.03363482609015369,
+            "roc_auc": 0.8905648559064944,
+            "confusion_matrix": [
+              [
+                65708,
+                2287
+              ],
+              [
+                12378,
+                13817
+              ]
+            ],
+            "tn": 65708,
+            "fp": 2287,
+            "fn": 12378,
+            "tp": 13817
+          }
+        ]
+      },
+      "calibration_combined_val": {
+        "best_f1": {
+          "threshold": 0.58,
+          "records": 97874,
+          "accuracy": 0.8408055254715247,
+          "precision": 0.7002490378084673,
+          "recall": 0.7084558121778965,
+          "f1_score": 0.7043285196500749,
+          "fpr": 0.11082743899886996,
+          "roc_auc": 0.8827925484128766,
+          "confusion_matrix": [
+            [
+              63735,
+              7944
+            ],
+            [
+              7637,
+              18558
+            ]
+          ],
+          "tn": 63735,
+          "fp": 7944,
+          "fn": 7637,
+          "tp": 18558
+        },
+        "best_recall_fpr_le_10": {
+          "threshold": 0.62,
+          "records": 97874,
+          "accuracy": 0.8434517849479943,
+          "precision": 0.7181318460859447,
+          "recall": 0.6832601641534644,
+          "f1_score": 0.7002621385813217,
+          "fpr": 0.09800638959806916,
+          "roc_auc": 0.8827925484128766,
+          "confusion_matrix": [
+            [
+              64654,
+              7025
+            ],
+            [
+              8297,
+              17898
+            ]
+          ],
+          "tn": 64654,
+          "fp": 7025,
+          "fn": 8297,
+          "tp": 17898
+        },
+        "best_recall_fpr_le_15": {
+          "threshold": 0.5,
+          "records": 97874,
+          "accuracy": 0.8282485644808631,
+          "precision": 0.6561096510196613,
+          "recall": 0.7528917732391678,
+          "f1_score": 0.7011768052049632,
+          "fpr": 0.1442123913559062,
+          "roc_auc": 0.8827925484128766,
+          "confusion_matrix": [
+            [
+              61342,
+              10337
+            ],
+            [
+              6473,
+              19722
+            ]
+          ],
+          "tn": 61342,
+          "fp": 10337,
+          "fn": 6473,
+          "tp": 19722
+        },
+        "grid_sample": [
+          {
+            "threshold": 0.3,
+            "records": 97874,
+            "accuracy": 0.7545824222980567,
+            "precision": 0.5257756393543647,
+            "recall": 0.8468410001908762,
+            "f1_score": 0.6487585178252859,
+            "fpr": 0.2791333584452908,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                51671,
+                20008
+              ],
+              [
+                4012,
+                22183
+              ]
+            ],
+            "tn": 51671,
+            "fp": 20008,
+            "fn": 4012,
+            "tp": 22183
+          },
+          {
+            "threshold": 0.4,
+            "records": 97874,
+            "accuracy": 0.8013057604675399,
+            "precision": 0.5955266138165345,
+            "recall": 0.8029776674937965,
+            "f1_score": 0.6838657238072015,
+            "fpr": 0.19930523584313398,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                57393,
+                14286
+              ],
+              [
+                5161,
+                21034
+              ]
+            ],
+            "tn": 57393,
+            "fp": 14286,
+            "fn": 5161,
+            "tp": 21034
+          },
+          {
+            "threshold": 0.5,
+            "records": 97874,
+            "accuracy": 0.8282485644808631,
+            "precision": 0.6561096510196613,
+            "recall": 0.7528917732391678,
+            "f1_score": 0.7011768052049632,
+            "fpr": 0.1442123913559062,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                61342,
+                10337
+              ],
+              [
+                6473,
+                19722
+              ]
+            ],
+            "tn": 61342,
+            "fp": 10337,
+            "fn": 6473,
+            "tp": 19722
+          },
+          {
+            "threshold": 0.56,
+            "records": 97874,
+            "accuracy": 0.8379753560700492,
+            "precision": 0.6893292794607861,
+            "recall": 0.7183813704905516,
+            "f1_score": 0.7035555389389464,
+            "fpr": 0.11831917297953376,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                63198,
+                8481
+              ],
+              [
+                7377,
+                18818
+              ]
+            ],
+            "tn": 63198,
+            "fp": 8481,
+            "fn": 7377,
+            "tp": 18818
+          },
+          {
+            "threshold": 0.6,
+            "records": 97874,
+            "accuracy": 0.8419907227660053,
+            "precision": 0.7085600995179598,
+            "recall": 0.695819812941401,
+            "f1_score": 0.7021321674146266,
+            "fpr": 0.10459130289206044,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                64182,
+                7497
+              ],
+              [
+                7968,
+                18227
+              ]
+            ],
+            "tn": 64182,
+            "fp": 7497,
+            "fn": 7968,
+            "tp": 18227
+          },
+          {
+            "threshold": 0.64,
+            "records": 97874,
+            "accuracy": 0.845178494799436,
+            "precision": 0.7280839461290589,
+            "recall": 0.6728001527008971,
+            "f1_score": 0.6993512033491399,
+            "fpr": 0.09182605784120872,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                65097,
+                6582
+              ],
+              [
+                8571,
+                17624
+              ]
+            ],
+            "tn": 65097,
+            "fp": 6582,
+            "fn": 8571,
+            "tp": 17624
+          },
+          {
+            "threshold": 0.7,
+            "records": 97874,
+            "accuracy": 0.8486114800662076,
+            "precision": 0.7606046724690793,
+            "recall": 0.6338614239358656,
+            "f1_score": 0.69147319104633,
+            "fpr": 0.0729083832084711,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                66453,
+                5226
+              ],
+              [
+                9591,
+                16604
+              ]
+            ],
+            "tn": 66453,
+            "fp": 5226,
+            "fn": 9591,
+            "tp": 16604
+          },
+          {
+            "threshold": 0.8,
+            "records": 97874,
+            "accuracy": 0.8444428550994135,
+            "precision": 0.8291526644263082,
+            "recall": 0.527467073869059,
+            "f1_score": 0.644765393499615,
+            "fpr": 0.039718746076256646,
+            "roc_auc": 0.8827925484128766,
+            "confusion_matrix": [
+              [
+                68832,
+                2847
+              ],
+              [
+                12378,
+                13817
+              ]
+            ],
+            "tn": 68832,
+            "fp": 2847,
+            "fn": 12378,
+            "tp": 13817
+          }
+        ]
+      },
+      "test_at_0_50": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7859339026381265,
+          "precision": 0.5118829189360995,
+          "recall": 0.7797658347638541,
+          "f1_score": 0.6180454406698356,
+          "fpr": 0.21230496609881927,
+          "roc_auc": 0.8537193447588663,
+          "confusion_matrix": [
+            [
+              125353,
+              33786
+            ],
+            [
+              10007,
+              35431
+            ]
+          ],
+          "tn": 125353,
+          "fp": 33786,
+          "fn": 10007,
+          "tp": 35431
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.764496651515559,
+          "precision": 0.3864669343231573,
+          "recall": 0.8859127414803559,
+          "f1_score": 0.5381663787760914,
+          "fpr": 0.2577552530452148,
+          "roc_auc": 0.8945868475848037,
+          "confusion_matrix": [
+            [
+              93292,
+              32397
+            ],
+            [
+              2628,
+              20407
+            ]
+          ],
+          "tn": 93292,
+          "fp": 32397,
+          "fn": 2628,
+          "tp": 20407
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8430164897140708,
+          "precision": 0.9153719612502285,
+          "recall": 0.670624469937062,
+          "f1_score": 0.7741137675185491,
+          "fpr": 0.04152466367713004,
+          "roc_auc": 0.8653421650300812,
+          "confusion_matrix": [
+            [
+              32061,
+              1389
+            ],
+            [
+              7379,
+              15024
+            ]
+          ],
+          "tn": 32061,
+          "fp": 1389,
+          "fn": 7379,
+          "tp": 15024
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.4726672171758877,
+          "false_positives": 2862,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.2998618148318747
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.3615023474178404
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.669449081803005
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.3726618705035971
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.4672413793103448
+            }
+          },
+          "deep_path_www_fpr": 0.5102739726027398,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.054835493519441676,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_0_60": {
+        "threshold": 0.6,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.8097244558283678,
+          "precision": 0.5548702392989552,
+          "recall": 0.7246357674193407,
+          "f1_score": 0.6284907136994408,
+          "fpr": 0.1659806835533716,
+          "roc_auc": 0.8537193447588663,
+          "confusion_matrix": [
+            [
+              132725,
+              26414
+            ],
+            [
+              12512,
+              32926
+            ]
+          ],
+          "tn": 132725,
+          "fp": 26414,
+          "fn": 12512,
+          "tp": 32926
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8017872031413894,
+          "precision": 0.4283777175121149,
+          "recall": 0.836596483611895,
+          "f1_score": 0.5666191323267814,
+          "fpr": 0.20459228731233442,
+          "roc_auc": 0.8945868475848037,
+          "confusion_matrix": [
+            [
+              99974,
+              25715
+            ],
+            [
+              3764,
+              19271
+            ]
+          ],
+          "tn": 99974,
+          "fp": 25715,
+          "fn": 3764,
+          "tp": 19271
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8308595778203498,
+          "precision": 0.9513027727462728,
+          "recall": 0.6095165826005445,
+          "f1_score": 0.7429877302282558,
+          "fpr": 0.020896860986547087,
+          "roc_auc": 0.8653421650300812,
+          "confusion_matrix": [
+            [
+              32751,
+              699
+            ],
+            [
+              8748,
+              13655
+            ]
+          ],
+          "tn": 32751,
+          "fp": 699,
+          "fn": 8748,
+          "tp": 13655
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.37786952931461604,
+          "false_positives": 2288,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.22017503454629203
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.28169014084507044
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.5676126878130217
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.24316546762589927
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.3810344827586207
+            }
+          },
+          "deep_path_www_fpr": 0.3844178082191781,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.028913260219341975,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_best_f1": {
+        "threshold": 0.54,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7963602946567796,
+          "precision": 0.5290115493303845,
+          "recall": 0.7580659360007043,
+          "f1_score": 0.6231569425599276,
+          "fpr": 0.1927057478053777,
+          "roc_auc": 0.8537193447588663,
+          "confusion_matrix": [
+            [
+              128472,
+              30667
+            ],
+            [
+              10993,
+              34445
+            ]
+          ],
+          "tn": 128472,
+          "fp": 30667,
+          "fn": 10993,
+          "tp": 34445
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.780196874747855,
+          "precision": 0.40258298859852687,
+          "recall": 0.8660733666160191,
+          "f1_score": 0.549662487945998,
+          "fpr": 0.23554169418167062,
+          "roc_auc": 0.8945868475848037,
+          "confusion_matrix": [
+            [
+              96084,
+              29605
+            ],
+            [
+              3085,
+              19950
+            ]
+          ],
+          "tn": 96084,
+          "fp": 29605,
+          "fn": 3085,
+          "tp": 19950
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8393998531860419,
+          "precision": 0.9317349103297551,
+          "recall": 0.6470115609516582,
+          "f1_score": 0.7636986301369864,
+          "fpr": 0.031748878923766814,
+          "roc_auc": 0.8653421650300812,
+          "confusion_matrix": [
+            [
+              32388,
+              1062
+            ],
+            [
+              7908,
+              14495
+            ]
+          ],
+          "tn": 32388,
+          "fp": 1062,
+          "fn": 7908,
+          "tp": 14495
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.43253509496284065,
+          "false_positives": 2619,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.2588668816213726
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.3286384976525822
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.6285475792988314
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.32805755395683456
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.4362068965517241
+            }
+          },
+          "deep_path_www_fpr": 0.4477739726027397,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.038883349950149554,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_fpr_le_10": {
+        "threshold": 0.58,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.8049389716341524,
+          "precision": 0.5450738876126237,
+          "recall": 0.7362780051938905,
+          "f1_score": 0.6264101483873987,
+          "fpr": 0.17545667623901118,
+          "roc_auc": 0.8537193447588663,
+          "confusion_matrix": [
+            [
+              131217,
+              27922
+            ],
+            [
+              11983,
+              33455
+            ]
+          ],
+          "tn": 131217,
+          "fp": 27922,
+          "fn": 11983,
+          "tp": 33455
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7941287216589118,
+          "precision": 0.41866003046360456,
+          "recall": 0.8471890601258953,
+          "f1_score": 0.5603893866299104,
+          "fpr": 0.21559563684968455,
+          "roc_auc": 0.8945868475848037,
+          "confusion_matrix": [
+            [
+              98591,
+              27098
+            ],
+            [
+              3520,
+              19515
+            ]
+          ],
+          "tn": 98591,
+          "fp": 27098,
+          "fn": 3520,
+          "tp": 19515
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8337242404168084,
+          "precision": 0.9441885667840694,
+          "recall": 0.6222380931125295,
+          "f1_score": 0.7501278015443807,
+          "fpr": 0.024633781763826607,
+          "roc_auc": 0.8653421650300812,
+          "confusion_matrix": [
+            [
+              32626,
+              824
+            ],
+            [
+              8463,
+              13940
+            ]
+          ],
+          "tn": 32626,
+          "fp": 824,
+          "fn": 8463,
+          "tp": 13940
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.3953757225433526,
+          "false_positives": 2394,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.23122984799631507
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.29107981220657275
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.58889816360601
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.26906474820143883
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.4
+            }
+          },
+          "deep_path_www_fpr": 0.401541095890411,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.03290129611166501,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_fpr_le_15": {
+        "threshold": 0.46,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7722275720144494,
+          "precision": 0.4921208989925084,
+          "recall": 0.7965799551036578,
+          "f1_score": 0.6083857900442905,
+          "fpr": 0.2347256172277066,
+          "roc_auc": 0.8537193447588663,
+          "confusion_matrix": [
+            [
+              121785,
+              37354
+            ],
+            [
+              9243,
+              36195
+            ]
+          ],
+          "tn": 121785,
+          "fp": 37354,
+          "fn": 9243,
+          "tp": 36195
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7447957290013717,
+          "precision": 0.36761783077796706,
+          "recall": 0.899327110918168,
+          "f1_score": 0.5218990514819807,
+          "fpr": 0.28352520904772893,
+          "roc_auc": 0.8945868475848037,
+          "confusion_matrix": [
+            [
+              90053,
+              35636
+            ],
+            [
+              2319,
+              20716
+            ]
+          ],
+          "tn": 90053,
+          "fp": 35636,
+          "fn": 2319,
+          "tp": 20716
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.845272411508782,
+          "precision": 0.9000988544513578,
+          "recall": 0.6909342498772486,
+          "f1_score": 0.7817676767676768,
+          "fpr": 0.05136023916292975,
+          "roc_auc": 0.8653421650300812,
+          "confusion_matrix": [
+            [
+              31732,
+              1718
+            ],
+            [
+              6924,
+              15479
+            ]
+          ],
+          "tn": 31732,
+          "fp": 1718,
+          "fn": 6924,
+          "tp": 15479
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.5156069364161849,
+          "false_positives": 3122,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.3417779824965454
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.39436619718309857
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.7174457429048414
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.4172661870503597
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.49482758620689654
+            }
+          },
+          "deep_path_www_fpr": 0.5710616438356164,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.07477567298105683,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_combined_val_best_f1": {
+        "threshold": 0.58,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.8049389716341524,
+          "precision": 0.5450738876126237,
+          "recall": 0.7362780051938905,
+          "f1_score": 0.6264101483873987,
+          "fpr": 0.17545667623901118,
+          "roc_auc": 0.8537193447588663,
+          "confusion_matrix": [
+            [
+              131217,
+              27922
+            ],
+            [
+              11983,
+              33455
+            ]
+          ],
+          "tn": 131217,
+          "fp": 27922,
+          "fn": 11983,
+          "tp": 33455
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7941287216589118,
+          "precision": 0.41866003046360456,
+          "recall": 0.8471890601258953,
+          "f1_score": 0.5603893866299104,
+          "fpr": 0.21559563684968455,
+          "roc_auc": 0.8945868475848037,
+          "confusion_matrix": [
+            [
+              98591,
+              27098
+            ],
+            [
+              3520,
+              19515
+            ]
+          ],
+          "tn": 98591,
+          "fp": 27098,
+          "fn": 3520,
+          "tp": 19515
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8337242404168084,
+          "precision": 0.9441885667840694,
+          "recall": 0.6222380931125295,
+          "f1_score": 0.7501278015443807,
+          "fpr": 0.024633781763826607,
+          "roc_auc": 0.8653421650300812,
+          "confusion_matrix": [
+            [
+              32626,
+              824
+            ],
+            [
+              8463,
+              13940
+            ]
+          ],
+          "tn": 32626,
+          "fp": 824,
+          "fn": 8463,
+          "tp": 13940
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.3953757225433526,
+          "false_positives": 2394,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.23122984799631507
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.29107981220657275
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.58889816360601
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.26906474820143883
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.4
+            }
+          },
+          "deep_path_www_fpr": 0.401541095890411,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.03290129611166501,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "top_feature_importances": {
+        "path_length": 0.17093177943483068,
+        "subdomain_depth": 0.16814505460075077,
+        "dot_count": 0.11255401501041713,
+        "hostname_length": 0.10311404675398658,
+        "url_length": 0.0842768641393683,
+        "url_entropy": 0.08253579060619559,
+        "digit_ratio": 0.07550903631398422,
+        "special_char_ratio": 0.06808932754576735,
+        "hyphen_count": 0.05157783639537624,
+        "has_risky_tld": 0.039239016220531615,
+        "suspicious_keyword_count": 0.013834509655093056,
+        "query_param_count": 0.011694671952755668,
+        "underscore_count": 0.011266831884310338,
+        "at_symbol_count": 0.0031317475617909317,
+        "has_ip_host": 0.0029736878925564984,
+        "is_shortener": 0.0007826064381742759,
+        "double_slash_in_path": 0.0002490086936278492,
+        "has_punycode": 8.82771930669397e-05,
+        "has_port": 5.891707416046133e-06
+      }
+    },
+    "B1_plus_CC_raw": {
+      "description": "A_baseline + cleaned CC+Tranco legitimate train URLs",
+      "train_records": 223544,
+      "train_legitimate": 119060,
+      "train_phishing": 104484,
+      "train_legit_share": 0.5326020828114376,
+      "fit_duration_seconds": 7.467,
+      "validation_metrics_at_0_60": {
+        "pk_val": {
+          "records": 94190,
+          "accuracy": 0.8499840747425417,
+          "precision": 0.7892037010403183,
+          "recall": 0.6284405420881848,
+          "f1_score": 0.6997067199387937,
+          "fpr": 0.0646665195970292,
+          "roc_auc": 0.8880621096498047,
+          "confusion_matrix": [
+            [
+              63598,
+              4397
+            ],
+            [
+              9733,
+              16462
+            ]
+          ],
+          "tn": 63598,
+          "fp": 4397,
+          "fn": 9733,
+          "tp": 16462
+        },
+        "cc_val": {
+          "records": 3684,
+          "overall_fpr": 0.1970684039087948,
+          "false_positives": 726,
+          "by_bucket": {
+            "deep_path": {
+              "records": 1332,
+              "fpr": 0.1066066066066066
+            },
+            "homepage": {
+              "records": 157,
+              "fpr": 0.10828025477707007
+            },
+            "non_www_subdomain": {
+              "records": 1377,
+              "fpr": 0.32098765432098764
+            },
+            "query_param": {
+              "records": 394,
+              "fpr": 0.025380710659898477
+            },
+            "shallow_path": {
+              "records": 424,
+              "fpr": 0.27122641509433965
+            }
+          },
+          "deep_path_www_fpr": 0.18098958333333334,
+          "deep_path_www_records": 768,
+          "deep_path_bare_fpr": 0.005319148936170213,
+          "deep_path_bare_records": 564
+        },
+        "combined_val": {
+          "records": 97874,
+          "accuracy": 0.8482130085620287,
+          "precision": 0.7626592541116516,
+          "recall": 0.6284405420881848,
+          "f1_score": 0.6890749267475932,
+          "fpr": 0.07147142119728232,
+          "roc_auc": 0.8839419726258786,
+          "confusion_matrix": [
+            [
+              66556,
+              5123
+            ],
+            [
+              9733,
+              16462
+            ]
+          ],
+          "tn": 66556,
+          "fp": 5123,
+          "fn": 9733,
+          "tp": 16462
+        }
+      },
+      "calibration_pk_val": {
+        "best_f1": {
+          "threshold": 0.5,
+          "records": 94190,
+          "accuracy": 0.8446331882365432,
+          "precision": 0.7308598586205519,
+          "recall": 0.6986066043138004,
+          "f1_score": 0.7143693640941562,
+          "fpr": 0.09911022869328627,
+          "roc_auc": 0.8880621096498047,
+          "confusion_matrix": [
+            [
+              61256,
+              6739
+            ],
+            [
+              7895,
+              18300
+            ]
+          ],
+          "tn": 61256,
+          "fp": 6739,
+          "fn": 7895,
+          "tp": 18300
+        },
+        "best_recall_fpr_le_10": {
+          "threshold": 0.5,
+          "records": 94190,
+          "accuracy": 0.8446331882365432,
+          "precision": 0.7308598586205519,
+          "recall": 0.6986066043138004,
+          "f1_score": 0.7143693640941562,
+          "fpr": 0.09911022869328627,
+          "roc_auc": 0.8880621096498047,
+          "confusion_matrix": [
+            [
+              61256,
+              6739
+            ],
+            [
+              7895,
+              18300
+            ]
+          ],
+          "tn": 61256,
+          "fp": 6739,
+          "fn": 7895,
+          "tp": 18300
+        },
+        "best_recall_fpr_le_15": {
+          "threshold": 0.42,
+          "records": 94190,
+          "accuracy": 0.8300350355664083,
+          "precision": 0.6734436725241792,
+          "recall": 0.7549150601259782,
+          "f1_score": 0.711855864936374,
+          "fpr": 0.1410250753731892,
+          "roc_auc": 0.8880621096498047,
+          "confusion_matrix": [
+            [
+              58406,
+              9589
+            ],
+            [
+              6420,
+              19775
+            ]
+          ],
+          "tn": 58406,
+          "fp": 9589,
+          "fn": 6420,
+          "tp": 19775
+        },
+        "grid_sample": [
+          {
+            "threshold": 0.3,
+            "records": 94190,
+            "accuracy": 0.7798173903811445,
+            "precision": 0.571627369637137,
+            "recall": 0.8311128077877458,
+            "f1_score": 0.6773696737760769,
+            "fpr": 0.23994411353776013,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                51680,
+                16315
+              ],
+              [
+                4424,
+                21771
+              ]
+            ],
+            "tn": 51680,
+            "fp": 16315,
+            "fn": 4424,
+            "tp": 21771
+          },
+          {
+            "threshold": 0.4,
+            "records": 94190,
+            "accuracy": 0.8249601868563542,
+            "precision": 0.6591162394283092,
+            "recall": 0.7675892345867532,
+            "f1_score": 0.7092291141249714,
+            "fpr": 0.15293771600853004,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                57596,
+                10399
+              ],
+              [
+                6088,
+                20107
+              ]
+            ],
+            "tn": 57596,
+            "fp": 10399,
+            "fn": 6088,
+            "tp": 20107
+          },
+          {
+            "threshold": 0.5,
+            "records": 94190,
+            "accuracy": 0.8446331882365432,
+            "precision": 0.7308598586205519,
+            "recall": 0.6986066043138004,
+            "f1_score": 0.7143693640941562,
+            "fpr": 0.09911022869328627,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                61256,
+                6739
+              ],
+              [
+                7895,
+                18300
+              ]
+            ],
+            "tn": 61256,
+            "fp": 6739,
+            "fn": 7895,
+            "tp": 18300
+          },
+          {
+            "threshold": 0.56,
+            "records": 94190,
+            "accuracy": 0.8486675867926532,
+            "precision": 0.765650723025584,
+            "recall": 0.656919259400649,
+            "f1_score": 0.7071296486542018,
+            "fpr": 0.07746157805721009,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                62728,
+                5267
+              ],
+              [
+                8987,
+                17208
+              ]
+            ],
+            "tn": 62728,
+            "fp": 5267,
+            "fn": 8987,
+            "tp": 17208
+          },
+          {
+            "threshold": 0.6,
+            "records": 94190,
+            "accuracy": 0.8499840747425417,
+            "precision": 0.7892037010403183,
+            "recall": 0.6284405420881848,
+            "f1_score": 0.6997067199387937,
+            "fpr": 0.0646665195970292,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                63598,
+                4397
+              ],
+              [
+                9733,
+                16462
+              ]
+            ],
+            "tn": 63598,
+            "fp": 4397,
+            "fn": 9733,
+            "tp": 16462
+          },
+          {
+            "threshold": 0.64,
+            "records": 94190,
+            "accuracy": 0.8486675867926532,
+            "precision": 0.809978713462437,
+            "recall": 0.5955716739835847,
+            "f1_score": 0.6864220344948961,
+            "fpr": 0.05382748731524377,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                64335,
+                3660
+              ],
+              [
+                10594,
+                15601
+              ]
+            ],
+            "tn": 64335,
+            "fp": 3660,
+            "fn": 10594,
+            "tp": 15601
+          },
+          {
+            "threshold": 0.7,
+            "records": 94190,
+            "accuracy": 0.8432636160951269,
+            "precision": 0.8421115633229591,
+            "recall": 0.5371254056117579,
+            "f1_score": 0.6558981889378365,
+            "fpr": 0.03879697036546805,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                65357,
+                2638
+              ],
+              [
+                12125,
+                14070
+              ]
+            ],
+            "tn": 65357,
+            "fp": 2638,
+            "fn": 12125,
+            "tp": 14070
+          },
+          {
+            "threshold": 0.8,
+            "records": 94190,
+            "accuracy": 0.8256184308312985,
+            "precision": 0.8913008651073374,
+            "recall": 0.4247757205573583,
+            "f1_score": 0.5753509656402699,
+            "fpr": 0.01995734980513273,
+            "roc_auc": 0.8880621096498047,
+            "confusion_matrix": [
+              [
+                66638,
+                1357
+              ],
+              [
+                15068,
+                11127
+              ]
+            ],
+            "tn": 66638,
+            "fp": 1357,
+            "fn": 15068,
+            "tp": 11127
+          }
+        ]
+      },
+      "calibration_combined_val": {
+        "best_f1": {
+          "threshold": 0.5,
+          "records": 97874,
+          "accuracy": 0.8402129268242843,
+          "precision": 0.7026570419290431,
+          "recall": 0.6986066043138004,
+          "f1_score": 0.7006259691035434,
+          "fpr": 0.10803722150141604,
+          "roc_auc": 0.8839419726258786,
+          "confusion_matrix": [
+            [
+              63935,
+              7744
+            ],
+            [
+              7895,
+              18300
+            ]
+          ],
+          "tn": 63935,
+          "fp": 7744,
+          "fn": 7895,
+          "tp": 18300
+        },
+        "best_recall_fpr_le_10": {
+          "threshold": 0.52,
+          "records": 97874,
+          "accuracy": 0.8429511412632569,
+          "precision": 0.7152915904208768,
+          "recall": 0.6864287077686582,
+          "f1_score": 0.7005629906687706,
+          "fpr": 0.09984793314638876,
+          "roc_auc": 0.8839419726258786,
+          "confusion_matrix": [
+            [
+              64522,
+              7157
+            ],
+            [
+              8214,
+              17981
+            ]
+          ],
+          "tn": 64522,
+          "fp": 7157,
+          "fn": 8214,
+          "tp": 17981
+        },
+        "best_recall_fpr_le_15": {
+          "threshold": 0.44,
+          "records": 97874,
+          "accuracy": 0.8284222571878129,
+          "precision": 0.659724109812449,
+          "recall": 0.7412483298339377,
+          "f1_score": 0.698114225106513,
+          "fpr": 0.13972014118500536,
+          "roc_auc": 0.8839419726258786,
+          "confusion_matrix": [
+            [
+              61664,
+              10015
+            ],
+            [
+              6778,
+              19417
+            ]
+          ],
+          "tn": 61664,
+          "fp": 10015,
+          "fn": 6778,
+          "tp": 19417
+        },
+        "grid_sample": [
+          {
+            "threshold": 0.3,
+            "records": 97874,
+            "accuracy": 0.770551934119378,
+            "precision": 0.5469550798914682,
+            "recall": 0.8311128077877458,
+            "f1_score": 0.6597372687464962,
+            "fpr": 0.2515799606579333,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                53646,
+                18033
+              ],
+              [
+                4424,
+                21771
+              ]
+            ],
+            "tn": 53646,
+            "fp": 18033,
+            "fn": 4424,
+            "tp": 21771
+          },
+          {
+            "threshold": 0.4,
+            "records": 97874,
+            "accuracy": 0.8179598258986043,
+            "precision": 0.6315806005779621,
+            "recall": 0.7675892345867532,
+            "f1_score": 0.6929744446933536,
+            "fpr": 0.16363230513818552,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                59950,
+                11729
+              ],
+              [
+                6088,
+                20107
+              ]
+            ],
+            "tn": 59950,
+            "fp": 11729,
+            "fn": 6088,
+            "tp": 20107
+          },
+          {
+            "threshold": 0.5,
+            "records": 97874,
+            "accuracy": 0.8402129268242843,
+            "precision": 0.7026570419290431,
+            "recall": 0.6986066043138004,
+            "f1_score": 0.7006259691035434,
+            "fpr": 0.10803722150141604,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                63935,
+                7744
+              ],
+              [
+                7895,
+                18300
+              ]
+            ],
+            "tn": 63935,
+            "fp": 7744,
+            "fn": 7895,
+            "tp": 18300
+          },
+          {
+            "threshold": 0.56,
+            "records": 97874,
+            "accuracy": 0.8458426139730674,
+            "precision": 0.7382556094212536,
+            "recall": 0.656919259400649,
+            "f1_score": 0.6952165481577246,
+            "fpr": 0.08511558475983202,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                65578,
+                6101
+              ],
+              [
+                8987,
+                17208
+              ]
+            ],
+            "tn": 65578,
+            "fp": 6101,
+            "fn": 8987,
+            "tp": 17208
+          },
+          {
+            "threshold": 0.6,
+            "records": 97874,
+            "accuracy": 0.8482130085620287,
+            "precision": 0.7626592541116516,
+            "recall": 0.6284405420881848,
+            "f1_score": 0.6890749267475932,
+            "fpr": 0.07147142119728232,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                66556,
+                5123
+              ],
+              [
+                9733,
+                16462
+              ]
+            ],
+            "tn": 66556,
+            "fp": 5123,
+            "fn": 9733,
+            "tp": 16462
+          },
+          {
+            "threshold": 0.64,
+            "records": 97874,
+            "accuracy": 0.8480290986370231,
+            "precision": 0.7847190785171773,
+            "recall": 0.5955716739835847,
+            "f1_score": 0.6771855195763521,
+            "fpr": 0.05971065444551403,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                67399,
+                4280
+              ],
+              [
+                10594,
+                15601
+              ]
+            ],
+            "tn": 67399,
+            "fp": 4280,
+            "fn": 10594,
+            "tp": 15601
+          },
+          {
+            "threshold": 0.7,
+            "records": 97874,
+            "accuracy": 0.8443406829188549,
+            "precision": 0.818975552968568,
+            "recall": 0.5371254056117579,
+            "f1_score": 0.6487608069164265,
+            "fpr": 0.04338788208540856,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                68569,
+                3110
+              ],
+              [
+                12125,
+                14070
+              ]
+            ],
+            "tn": 68569,
+            "fp": 3110,
+            "fn": 12125,
+            "tp": 14070
+          },
+          {
+            "threshold": 0.8,
+            "records": 97874,
+            "accuracy": 0.8296687577906288,
+            "precision": 0.8740769835035349,
+            "recall": 0.4247757205573583,
+            "f1_score": 0.5717148362235067,
+            "fpr": 0.02236359324209322,
+            "roc_auc": 0.8839419726258786,
+            "confusion_matrix": [
+              [
+                70076,
+                1603
+              ],
+              [
+                15068,
+                11127
+              ]
+            ],
+            "tn": 70076,
+            "fp": 1603,
+            "fn": 15068,
+            "tp": 11127
+          }
+        ]
+      },
+      "test_at_0_50": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.80779853062661,
+          "precision": 0.5509697414022927,
+          "recall": 0.7277388969584929,
+          "f1_score": 0.6271360024275988,
+          "fpr": 0.169342524459749,
+          "roc_auc": 0.8555609872794443,
+          "confusion_matrix": [
+            [
+              132190,
+              26949
+            ],
+            [
+              12371,
+              33067
+            ]
+          ],
+          "tn": 132190,
+          "fp": 26949,
+          "fn": 12371,
+          "tp": 33067
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8004827734595626,
+          "precision": 0.4255295279124035,
+          "recall": 0.8233123507705665,
+          "f1_score": 0.5610697750099848,
+          "fpr": 0.2037011989911607,
+          "roc_auc": 0.8889429869764284,
+          "confusion_matrix": [
+            [
+              100086,
+              25603
+            ],
+            [
+              4070,
+              18965
+            ]
+          ],
+          "tn": 100086,
+          "fp": 25603,
+          "fn": 4070,
+          "tp": 18965
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8272787495747767,
+          "precision": 0.9128689798032108,
+          "recall": 0.6294692675088158,
+          "f1_score": 0.7451322290031968,
+          "fpr": 0.040239162929745886,
+          "roc_auc": 0.8570631022017057,
+          "confusion_matrix": [
+            [
+              32104,
+              1346
+            ],
+            [
+              8301,
+              14102
+            ]
+          ],
+          "tn": 32104,
+          "fp": 1346,
+          "fn": 8301,
+          "tp": 14102
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.27200660611065236,
+          "false_positives": 1647,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.14601566098572086
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.22535211267605634
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.42320534223706174
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.08201438848920864
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.36379310344827587
+            }
+          },
+          "deep_path_www_fpr": 0.2405821917808219,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.03589232303090728,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_0_60": {
+        "threshold": 0.6,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.8256011184052948,
+          "precision": 0.597639055622249,
+          "recall": 0.6573792860601259,
+          "f1_score": 0.6260873210505356,
+          "fpr": 0.12636751519112221,
+          "roc_auc": 0.8555609872794443,
+          "confusion_matrix": [
+            [
+              139029,
+              20110
+            ],
+            [
+              15568,
+              29870
+            ]
+          ],
+          "tn": 139029,
+          "fp": 20110,
+          "fn": 15568,
+          "tp": 29870
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8317083994513327,
+          "precision": 0.4729443690637721,
+          "recall": 0.7565878011721293,
+          "f1_score": 0.5820489271102948,
+          "fpr": 0.15452426226638766,
+          "roc_auc": 0.8889429869764284,
+          "confusion_matrix": [
+            [
+              106267,
+              19422
+            ],
+            [
+              5607,
+              17428
+            ]
+          ],
+          "tn": 106267,
+          "fp": 19422,
+          "fn": 5607,
+          "tp": 17428
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8093388000644549,
+          "precision": 0.9476009139375476,
+          "recall": 0.5553720483863768,
+          "f1_score": 0.7003067570990347,
+          "fpr": 0.020568011958146486,
+          "roc_auc": 0.8570631022017057,
+          "confusion_matrix": [
+            [
+              32762,
+              688
+            ],
+            [
+              9961,
+              12442
+            ]
+          ],
+          "tn": 32762,
+          "fp": 688,
+          "fn": 9961,
+          "tp": 12442
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.18959537572254334,
+          "false_positives": 1148,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.09995393827729157
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.07042253521126761
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.3096828046744574
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.02158273381294964
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.27413793103448275
+            }
+          },
+          "deep_path_www_fpr": 0.17465753424657535,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.01296111665004985,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_best_f1": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.80779853062661,
+          "precision": 0.5509697414022927,
+          "recall": 0.7277388969584929,
+          "f1_score": 0.6271360024275988,
+          "fpr": 0.169342524459749,
+          "roc_auc": 0.8555609872794443,
+          "confusion_matrix": [
+            [
+              132190,
+              26949
+            ],
+            [
+              12371,
+              33067
+            ]
+          ],
+          "tn": 132190,
+          "fp": 26949,
+          "fn": 12371,
+          "tp": 33067
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8004827734595626,
+          "precision": 0.4255295279124035,
+          "recall": 0.8233123507705665,
+          "f1_score": 0.5610697750099848,
+          "fpr": 0.2037011989911607,
+          "roc_auc": 0.8889429869764284,
+          "confusion_matrix": [
+            [
+              100086,
+              25603
+            ],
+            [
+              4070,
+              18965
+            ]
+          ],
+          "tn": 100086,
+          "fp": 25603,
+          "fn": 4070,
+          "tp": 18965
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8272787495747767,
+          "precision": 0.9128689798032108,
+          "recall": 0.6294692675088158,
+          "f1_score": 0.7451322290031968,
+          "fpr": 0.040239162929745886,
+          "roc_auc": 0.8570631022017057,
+          "confusion_matrix": [
+            [
+              32104,
+              1346
+            ],
+            [
+              8301,
+              14102
+            ]
+          ],
+          "tn": 32104,
+          "fp": 1346,
+          "fn": 8301,
+          "tp": 14102
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.27200660611065236,
+          "false_positives": 1647,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.14601566098572086
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.22535211267605634
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.42320534223706174
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.08201438848920864
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.36379310344827587
+            }
+          },
+          "deep_path_www_fpr": 0.2405821917808219,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.03589232303090728,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_fpr_le_10": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.80779853062661,
+          "precision": 0.5509697414022927,
+          "recall": 0.7277388969584929,
+          "f1_score": 0.6271360024275988,
+          "fpr": 0.169342524459749,
+          "roc_auc": 0.8555609872794443,
+          "confusion_matrix": [
+            [
+              132190,
+              26949
+            ],
+            [
+              12371,
+              33067
+            ]
+          ],
+          "tn": 132190,
+          "fp": 26949,
+          "fn": 12371,
+          "tp": 33067
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8004827734595626,
+          "precision": 0.4255295279124035,
+          "recall": 0.8233123507705665,
+          "f1_score": 0.5610697750099848,
+          "fpr": 0.2037011989911607,
+          "roc_auc": 0.8889429869764284,
+          "confusion_matrix": [
+            [
+              100086,
+              25603
+            ],
+            [
+              4070,
+              18965
+            ]
+          ],
+          "tn": 100086,
+          "fp": 25603,
+          "fn": 4070,
+          "tp": 18965
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8272787495747767,
+          "precision": 0.9128689798032108,
+          "recall": 0.6294692675088158,
+          "f1_score": 0.7451322290031968,
+          "fpr": 0.040239162929745886,
+          "roc_auc": 0.8570631022017057,
+          "confusion_matrix": [
+            [
+              32104,
+              1346
+            ],
+            [
+              8301,
+              14102
+            ]
+          ],
+          "tn": 32104,
+          "fp": 1346,
+          "fn": 8301,
+          "tp": 14102
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.27200660611065236,
+          "false_positives": 1647,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.14601566098572086
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.22535211267605634
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.42320534223706174
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.08201438848920864
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.36379310344827587
+            }
+          },
+          "deep_path_www_fpr": 0.2405821917808219,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.03589232303090728,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_fpr_le_15": {
+        "threshold": 0.42,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7801659033029128,
+          "precision": 0.5033178737067427,
+          "recall": 0.7762225450063823,
+          "f1_score": 0.6106671976314354,
+          "fpr": 0.2187081733578821,
+          "roc_auc": 0.8555609872794443,
+          "confusion_matrix": [
+            [
+              124334,
+              34805
+            ],
+            [
+              10168,
+              35270
+            ]
+          ],
+          "tn": 124334,
+          "fp": 34805,
+          "fn": 10168,
+          "tp": 35270
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7606169817917754,
+          "precision": 0.3809605001420858,
+          "recall": 0.8729759062296505,
+          "f1_score": 0.5304405170139804,
+          "fpr": 0.25997501770242426,
+          "roc_auc": 0.8889429869764284,
+          "confusion_matrix": [
+            [
+              93013,
+              32676
+            ],
+            [
+              2926,
+              20109
+            ]
+          ],
+          "tn": 93013,
+          "fp": 32676,
+          "fn": 2926,
+          "tp": 20109
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8322202925536677,
+          "precision": 0.8768652400231347,
+          "recall": 0.6767397223586127,
+          "f1_score": 0.7639130325246265,
+          "fpr": 0.06364723467862482,
+          "roc_auc": 0.8570631022017057,
+          "confusion_matrix": [
+            [
+              31321,
+              2129
+            ],
+            [
+              7242,
+              15161
+            ]
+          ],
+          "tn": 31321,
+          "fp": 2129,
+          "fn": 7242,
+          "tp": 15161
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.34698596201486376,
+          "false_positives": 2101,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.1962229387379088
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.29107981220657275
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.5175292153589316
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.1683453237410072
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.4413793103448276
+            }
+          },
+          "deep_path_www_fpr": 0.3099315068493151,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.06380857427716849,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_combined_val_best_f1": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.80779853062661,
+          "precision": 0.5509697414022927,
+          "recall": 0.7277388969584929,
+          "f1_score": 0.6271360024275988,
+          "fpr": 0.169342524459749,
+          "roc_auc": 0.8555609872794443,
+          "confusion_matrix": [
+            [
+              132190,
+              26949
+            ],
+            [
+              12371,
+              33067
+            ]
+          ],
+          "tn": 132190,
+          "fp": 26949,
+          "fn": 12371,
+          "tp": 33067
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8004827734595626,
+          "precision": 0.4255295279124035,
+          "recall": 0.8233123507705665,
+          "f1_score": 0.5610697750099848,
+          "fpr": 0.2037011989911607,
+          "roc_auc": 0.8889429869764284,
+          "confusion_matrix": [
+            [
+              100086,
+              25603
+            ],
+            [
+              4070,
+              18965
+            ]
+          ],
+          "tn": 100086,
+          "fp": 25603,
+          "fn": 4070,
+          "tp": 18965
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8272787495747767,
+          "precision": 0.9128689798032108,
+          "recall": 0.6294692675088158,
+          "f1_score": 0.7451322290031968,
+          "fpr": 0.040239162929745886,
+          "roc_auc": 0.8570631022017057,
+          "confusion_matrix": [
+            [
+              32104,
+              1346
+            ],
+            [
+              8301,
+              14102
+            ]
+          ],
+          "tn": 32104,
+          "fp": 1346,
+          "fn": 8301,
+          "tp": 14102
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.27200660611065236,
+          "false_positives": 1647,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.14601566098572086
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.22535211267605634
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.42320534223706174
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.08201438848920864
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.36379310344827587
+            }
+          },
+          "deep_path_www_fpr": 0.2405821917808219,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.03589232303090728,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "top_feature_importances": {
+        "path_length": 0.17287487604416882,
+        "subdomain_depth": 0.14163604387210035,
+        "dot_count": 0.10787487057824995,
+        "hostname_length": 0.10522670502827956,
+        "url_length": 0.09009790329847868,
+        "special_char_ratio": 0.0808532919528688,
+        "url_entropy": 0.08026707753893005,
+        "digit_ratio": 0.07775973318535126,
+        "hyphen_count": 0.06004928778174296,
+        "has_risky_tld": 0.03826966735621285,
+        "query_param_count": 0.01528001238575183,
+        "suspicious_keyword_count": 0.012782128226225918,
+        "underscore_count": 0.009347938381939628,
+        "at_symbol_count": 0.003919572312055348,
+        "has_ip_host": 0.002635686221659857,
+        "is_shortener": 0.0008244256801081036,
+        "double_slash_in_path": 0.00021194287209532473,
+        "has_punycode": 8.669447327199639e-05,
+        "has_port": 2.1428105087116572e-06
+      }
+    },
+    "B2_plus_CC_50_50": {
+      "description": "50/50 class-balance-controlled: CC+Tranco replaces equal shares of kaggle_benign and phiusiil_legitimate",
+      "train_records": 208968,
+      "train_legitimate": 104484,
+      "train_phishing": 104484,
+      "train_legit_share": 0.5,
+      "fit_duration_seconds": 6.563,
+      "validation_metrics_at_0_60": {
+        "pk_val": {
+          "records": 94190,
+          "accuracy": 0.8479244081112645,
+          "precision": 0.7727586048435274,
+          "recall": 0.6419545714831074,
+          "f1_score": 0.701309533739261,
+          "fpr": 0.07272593573056843,
+          "roc_auc": 0.8879980702127966,
+          "confusion_matrix": [
+            [
+              63050,
+              4945
+            ],
+            [
+              9379,
+              16816
+            ]
+          ],
+          "tn": 63050,
+          "fp": 4945,
+          "fn": 9379,
+          "tp": 16816
+        },
+        "cc_val": {
+          "records": 3684,
+          "overall_fpr": 0.20385450597176982,
+          "false_positives": 751,
+          "by_bucket": {
+            "deep_path": {
+              "records": 1332,
+              "fpr": 0.10885885885885886
+            },
+            "homepage": {
+              "records": 157,
+              "fpr": 0.11464968152866242
+            },
+            "non_www_subdomain": {
+              "records": 1377,
+              "fpr": 0.3355119825708061
+            },
+            "query_param": {
+              "records": 394,
+              "fpr": 0.030456852791878174
+            },
+            "shallow_path": {
+              "records": 424,
+              "fpr": 0.2688679245283019
+            }
+          },
+          "deep_path_www_fpr": 0.18489583333333334,
+          "deep_path_www_records": 768,
+          "deep_path_bare_fpr": 0.005319148936170213,
+          "deep_path_bare_records": 564
+        },
+        "combined_val": {
+          "records": 97874,
+          "accuracy": 0.8459754378077937,
+          "precision": 0.7469793887704336,
+          "recall": 0.6419545714831074,
+          "f1_score": 0.6904962325743733,
+          "fpr": 0.07946539432748782,
+          "roc_auc": 0.8841514160229973,
+          "confusion_matrix": [
+            [
+              65983,
+              5696
+            ],
+            [
+              9379,
+              16816
+            ]
+          ],
+          "tn": 65983,
+          "fp": 5696,
+          "fn": 9379,
+          "tp": 16816
+        }
+      },
+      "calibration_pk_val": {
+        "best_f1": {
+          "threshold": 0.5,
+          "records": 94190,
+          "accuracy": 0.8413844357150441,
+          "precision": 0.7118548356736815,
+          "recall": 0.7218553158999809,
+          "f1_score": 0.716820197884681,
+          "fpr": 0.11256710052209722,
+          "roc_auc": 0.8879980702127966,
+          "confusion_matrix": [
+            [
+              60341,
+              7654
+            ],
+            [
+              7286,
+              18909
+            ]
+          ],
+          "tn": 60341,
+          "fp": 7654,
+          "fn": 7286,
+          "tp": 18909
+        },
+        "best_recall_fpr_le_10": {
+          "threshold": 0.54,
+          "records": 94190,
+          "accuracy": 0.8446013377216265,
+          "precision": 0.7356082844096543,
+          "recall": 0.6887955716739835,
+          "f1_score": 0.711432683398064,
+          "fpr": 0.09537465990146335,
+          "roc_auc": 0.8879980702127966,
+          "confusion_matrix": [
+            [
+              61510,
+              6485
+            ],
+            [
+              8152,
+              18043
+            ]
+          ],
+          "tn": 61510,
+          "fp": 6485,
+          "fn": 8152,
+          "tp": 18043
+        },
+        "best_recall_fpr_le_15": {
+          "threshold": 0.44,
+          "records": 94190,
+          "accuracy": 0.8286123792334643,
+          "precision": 0.6681948999397631,
+          "recall": 0.7622447031876313,
+          "f1_score": 0.7121279669026517,
+          "fpr": 0.1458195455548202,
+          "roc_auc": 0.8879980702127966,
+          "confusion_matrix": [
+            [
+              58080,
+              9915
+            ],
+            [
+              6228,
+              19967
+            ]
+          ],
+          "tn": 58080,
+          "fp": 9915,
+          "fn": 6228,
+          "tp": 19967
+        },
+        "grid_sample": [
+          {
+            "threshold": 0.3,
+            "records": 94190,
+            "accuracy": 0.7675443252999257,
+            "precision": 0.5535812191596471,
+            "recall": 0.8479862569192594,
+            "f1_score": 0.6698632409040877,
+            "fpr": 0.26344584160600043,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                50082,
+                17913
+              ],
+              [
+                3982,
+                22213
+              ]
+            ],
+            "tn": 50082,
+            "fp": 17913,
+            "fn": 3982,
+            "tp": 22213
+          },
+          {
+            "threshold": 0.4,
+            "records": 94190,
+            "accuracy": 0.8157872385603567,
+            "precision": 0.6369209809264306,
+            "recall": 0.7852643634281351,
+            "f1_score": 0.7033560718743055,
+            "fpr": 0.17245385690124274,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                56269,
+                11726
+              ],
+              [
+                5625,
+                20570
+              ]
+            ],
+            "tn": 56269,
+            "fp": 11726,
+            "fn": 5625,
+            "tp": 20570
+          },
+          {
+            "threshold": 0.5,
+            "records": 94190,
+            "accuracy": 0.8413844357150441,
+            "precision": 0.7118548356736815,
+            "recall": 0.7218553158999809,
+            "f1_score": 0.716820197884681,
+            "fpr": 0.11256710052209722,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                60341,
+                7654
+              ],
+              [
+                7286,
+                18909
+              ]
+            ],
+            "tn": 60341,
+            "fp": 7654,
+            "fn": 7286,
+            "tp": 18909
+          },
+          {
+            "threshold": 0.56,
+            "records": 94190,
+            "accuracy": 0.8456736383904873,
+            "precision": 0.7469603897479348,
+            "recall": 0.6731055544951327,
+            "f1_score": 0.7081124497991967,
+            "fpr": 0.08784469446282815,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                62022,
+                5973
+              ],
+              [
+                8563,
+                17632
+              ]
+            ],
+            "tn": 62022,
+            "fp": 5973,
+            "fn": 8563,
+            "tp": 17632
+          },
+          {
+            "threshold": 0.6,
+            "records": 94190,
+            "accuracy": 0.8479244081112645,
+            "precision": 0.7727586048435274,
+            "recall": 0.6419545714831074,
+            "f1_score": 0.701309533739261,
+            "fpr": 0.07272593573056843,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                63050,
+                4945
+              ],
+              [
+                9379,
+                16816
+              ]
+            ],
+            "tn": 63050,
+            "fp": 4945,
+            "fn": 9379,
+            "tp": 16816
+          },
+          {
+            "threshold": 0.64,
+            "records": 94190,
+            "accuracy": 0.8476377534770145,
+            "precision": 0.7943047410794155,
+            "recall": 0.6101546096583318,
+            "f1_score": 0.6901569618066801,
+            "fpr": 0.06087212295021693,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                63856,
+                4139
+              ],
+              [
+                10212,
+                15983
+              ]
+            ],
+            "tn": 63856,
+            "fp": 4139,
+            "fn": 10212,
+            "tp": 15983
+          },
+          {
+            "threshold": 0.7,
+            "records": 94190,
+            "accuracy": 0.8449516933857097,
+            "precision": 0.8284499858316804,
+            "recall": 0.5580454285168925,
+            "f1_score": 0.6668795620437956,
+            "fpr": 0.044517979263181115,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                64968,
+                3027
+              ],
+              [
+                11577,
+                14618
+              ]
+            ],
+            "tn": 64968,
+            "fp": 3027,
+            "fn": 11577,
+            "tp": 14618
+          },
+          {
+            "threshold": 0.8,
+            "records": 94190,
+            "accuracy": 0.8300881197579361,
+            "precision": 0.8826312232484794,
+            "recall": 0.44871158618056883,
+            "f1_score": 0.5949584936221908,
+            "fpr": 0.02298698433708361,
+            "roc_auc": 0.8879980702127966,
+            "confusion_matrix": [
+              [
+                66432,
+                1563
+              ],
+              [
+                14441,
+                11754
+              ]
+            ],
+            "tn": 66432,
+            "fp": 1563,
+            "fn": 14441,
+            "tp": 11754
+          }
+        ]
+      },
+      "calibration_combined_val": {
+        "best_f1": {
+          "threshold": 0.5,
+          "records": 97874,
+          "accuracy": 0.8364223389255574,
+          "precision": 0.6842905222017154,
+          "recall": 0.7218553158999809,
+          "f1_score": 0.7025711525600059,
+          "fpr": 0.12170928723894027,
+          "roc_auc": 0.8841514160229973,
+          "confusion_matrix": [
+            [
+              62955,
+              8724
+            ],
+            [
+              7286,
+              18909
+            ]
+          ],
+          "tn": 62955,
+          "fp": 8724,
+          "fn": 7286,
+          "tp": 18909
+        },
+        "best_recall_fpr_le_10": {
+          "threshold": 0.56,
+          "records": 97874,
+          "accuracy": 0.8425015836687987,
+          "precision": 0.7201437673582748,
+          "recall": 0.6731055544951327,
+          "f1_score": 0.695830620177983,
+          "fpr": 0.09559285146277152,
+          "roc_auc": 0.8841514160229973,
+          "confusion_matrix": [
+            [
+              64827,
+              6852
+            ],
+            [
+              8563,
+              17632
+            ]
+          ],
+          "tn": 64827,
+          "fp": 6852,
+          "fn": 8563,
+          "tp": 17632
+        },
+        "best_recall_fpr_le_15": {
+          "threshold": 0.46,
+          "records": 97874,
+          "accuracy": 0.8272779287655557,
+          "precision": 0.6551228960726689,
+          "recall": 0.7488833746898264,
+          "f1_score": 0.6988724416181264,
+          "fpr": 0.1440728804810335,
+          "roc_auc": 0.8841514160229973,
+          "confusion_matrix": [
+            [
+              61352,
+              10327
+            ],
+            [
+              6578,
+              19617
+            ]
+          ],
+          "tn": 61352,
+          "fp": 10327,
+          "fn": 6578,
+          "tp": 19617
+        },
+        "grid_sample": [
+          {
+            "threshold": 0.3,
+            "records": 97874,
+            "accuracy": 0.758342358542616,
+            "precision": 0.5303583792947019,
+            "recall": 0.8479862569192594,
+            "f1_score": 0.6525749875143219,
+            "fpr": 0.2744178908745937,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                52009,
+                19670
+              ],
+              [
+                3982,
+                22213
+              ]
+            ],
+            "tn": 52009,
+            "fp": 19670,
+            "fn": 3982,
+            "tp": 22213
+          },
+          {
+            "threshold": 0.4,
+            "records": 97874,
+            "accuracy": 0.8085497680691501,
+            "precision": 0.6106938218092213,
+            "recall": 0.7852643634281351,
+            "f1_score": 0.6870636961822372,
+            "fpr": 0.18294061022056668,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                58566,
+                13113
+              ],
+              [
+                5625,
+                20570
+              ]
+            ],
+            "tn": 58566,
+            "fp": 13113,
+            "fn": 5625,
+            "tp": 20570
+          },
+          {
+            "threshold": 0.5,
+            "records": 97874,
+            "accuracy": 0.8364223389255574,
+            "precision": 0.6842905222017154,
+            "recall": 0.7218553158999809,
+            "f1_score": 0.7025711525600059,
+            "fpr": 0.12170928723894027,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                62955,
+                8724
+              ],
+              [
+                7286,
+                18909
+              ]
+            ],
+            "tn": 62955,
+            "fp": 8724,
+            "fn": 7286,
+            "tp": 18909
+          },
+          {
+            "threshold": 0.56,
+            "records": 97874,
+            "accuracy": 0.8425015836687987,
+            "precision": 0.7201437673582748,
+            "recall": 0.6731055544951327,
+            "f1_score": 0.695830620177983,
+            "fpr": 0.09559285146277152,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                64827,
+                6852
+              ],
+              [
+                8563,
+                17632
+              ]
+            ],
+            "tn": 64827,
+            "fp": 6852,
+            "fn": 8563,
+            "tp": 17632
+          },
+          {
+            "threshold": 0.6,
+            "records": 97874,
+            "accuracy": 0.8459754378077937,
+            "precision": 0.7469793887704336,
+            "recall": 0.6419545714831074,
+            "f1_score": 0.6904962325743733,
+            "fpr": 0.07946539432748782,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                65983,
+                5696
+              ],
+              [
+                9379,
+                16816
+              ]
+            ],
+            "tn": 65983,
+            "fp": 5696,
+            "fn": 9379,
+            "tp": 16816
+          },
+          {
+            "threshold": 0.64,
+            "records": 97874,
+            "accuracy": 0.8466804258536486,
+            "precision": 0.7692640900996294,
+            "recall": 0.6101546096583318,
+            "f1_score": 0.6805330835391297,
+            "fpr": 0.06688151341397063,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                66885,
+                4794
+              ],
+              [
+                10212,
+                15983
+              ]
+            ],
+            "tn": 66885,
+            "fp": 4794,
+            "fn": 10212,
+            "tp": 15983
+          },
+          {
+            "threshold": 0.7,
+            "records": 97874,
+            "accuracy": 0.8455463146494473,
+            "precision": 0.8050446084370525,
+            "recall": 0.5580454285168925,
+            "f1_score": 0.6591662345275404,
+            "fpr": 0.049386849704934496,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                68139,
+                3540
+              ],
+              [
+                11577,
+                14618
+              ]
+            ],
+            "tn": 68139,
+            "fp": 3540,
+            "fn": 11577,
+            "tp": 14618
+          },
+          {
+            "threshold": 0.8,
+            "records": 97874,
+            "accuracy": 0.8336841244865848,
+            "precision": 0.8648370245015083,
+            "recall": 0.44871158618056883,
+            "f1_score": 0.5908611069220329,
+            "fpr": 0.025628147714114317,
+            "roc_auc": 0.8841514160229973,
+            "confusion_matrix": [
+              [
+                69842,
+                1837
+              ],
+              [
+                14441,
+                11754
+              ]
+            ],
+            "tn": 69842,
+            "fp": 1837,
+            "fn": 14441,
+            "tp": 11754
+          }
+        ]
+      },
+      "test_at_0_50": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7981053588624332,
+          "precision": 0.5326068099736622,
+          "recall": 0.7432325366433382,
+          "f1_score": 0.6205337865772429,
+          "fpr": 0.18622713476897554,
+          "roc_auc": 0.8537840631554656,
+          "confusion_matrix": [
+            [
+              129503,
+              29636
+            ],
+            [
+              11667,
+              33771
+            ]
+          ],
+          "tn": 129503,
+          "fp": 29636,
+          "fn": 11667,
+          "tp": 33771
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7864971356337914,
+          "precision": 0.4078474483108537,
+          "recall": 0.8375081397872802,
+          "f1_score": 0.548559079858396,
+          "fpr": 0.2228516417506703,
+          "roc_auc": 0.8861285671736407,
+          "confusion_matrix": [
+            [
+              97679,
+              28010
+            ],
+            [
+              3743,
+              19292
+            ]
+          ],
+          "tn": 97679,
+          "fp": 28010,
+          "fn": 3743,
+          "tp": 19292
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8290154512738797,
+          "precision": 0.8990375659733002,
+          "recall": 0.6462973708878276,
+          "f1_score": 0.7519995845019217,
+          "fpr": 0.04860986547085202,
+          "roc_auc": 0.8562184236616291,
+          "confusion_matrix": [
+            [
+              31824,
+              1626
+            ],
+            [
+              7924,
+              14479
+            ]
+          ],
+          "tn": 31824,
+          "fp": 1626,
+          "fn": 7924,
+          "tp": 14479
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.292485549132948,
+          "false_positives": 1771,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.16075541225241824
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.26291079812206575
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.44657762938230383
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.1093525179856115
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.3793103448275862
+            }
+          },
+          "deep_path_www_fpr": 0.2628424657534247,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.04187437686939183,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_0_60": {
+        "threshold": 0.6,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.8225509221466734,
+          "precision": 0.5874660130969249,
+          "recall": 0.6752277829129804,
+          "f1_score": 0.6282970183486238,
+          "fpr": 0.1353847893979477,
+          "roc_auc": 0.8537840631554656,
+          "confusion_matrix": [
+            [
+              137594,
+              21545
+            ],
+            [
+              14757,
+              30681
+            ]
+          ],
+          "tn": 137594,
+          "fp": 21545,
+          "fn": 14757,
+          "tp": 30681
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8259662193055592,
+          "precision": 0.46291087149033705,
+          "recall": 0.7715650097677448,
+          "f1_score": 0.5786517768480685,
+          "fpr": 0.16406368099038102,
+          "roc_auc": 0.8861285671736407,
+          "confusion_matrix": [
+            [
+              105068,
+              20621
+            ],
+            [
+              5262,
+              17773
+            ]
+          ],
+          "tn": 105068,
+          "fp": 20621,
+          "fn": 5262,
+          "tp": 17773
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8134567525468641,
+          "precision": 0.9331983805668016,
+          "recall": 0.576172833995447,
+          "f1_score": 0.7124603284117565,
+          "fpr": 0.027623318385650224,
+          "roc_auc": 0.8562184236616291,
+          "confusion_matrix": [
+            [
+              32526,
+              924
+            ],
+            [
+              9495,
+              12908
+            ]
+          ],
+          "tn": 32526,
+          "fp": 924,
+          "fn": 9495,
+          "tp": 12908
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.20016515276630883,
+          "false_positives": 1212,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.10548134500230309
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.09389671361502347
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.3251252086811352
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.033093525179856115
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.2775862068965517
+            }
+          },
+          "deep_path_www_fpr": 0.18065068493150685,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.01794616151545364,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_best_f1": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7981053588624332,
+          "precision": 0.5326068099736622,
+          "recall": 0.7432325366433382,
+          "f1_score": 0.6205337865772429,
+          "fpr": 0.18622713476897554,
+          "roc_auc": 0.8537840631554656,
+          "confusion_matrix": [
+            [
+              129503,
+              29636
+            ],
+            [
+              11667,
+              33771
+            ]
+          ],
+          "tn": 129503,
+          "fp": 29636,
+          "fn": 11667,
+          "tp": 33771
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7864971356337914,
+          "precision": 0.4078474483108537,
+          "recall": 0.8375081397872802,
+          "f1_score": 0.548559079858396,
+          "fpr": 0.2228516417506703,
+          "roc_auc": 0.8861285671736407,
+          "confusion_matrix": [
+            [
+              97679,
+              28010
+            ],
+            [
+              3743,
+              19292
+            ]
+          ],
+          "tn": 97679,
+          "fp": 28010,
+          "fn": 3743,
+          "tp": 19292
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8290154512738797,
+          "precision": 0.8990375659733002,
+          "recall": 0.6462973708878276,
+          "f1_score": 0.7519995845019217,
+          "fpr": 0.04860986547085202,
+          "roc_auc": 0.8562184236616291,
+          "confusion_matrix": [
+            [
+              31824,
+              1626
+            ],
+            [
+              7924,
+              14479
+            ]
+          ],
+          "tn": 31824,
+          "fp": 1626,
+          "fn": 7924,
+          "tp": 14479
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.292485549132948,
+          "false_positives": 1771,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.16075541225241824
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.26291079812206575
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.44657762938230383
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.1093525179856115
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.3793103448275862
+            }
+          },
+          "deep_path_www_fpr": 0.2628424657534247,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.04187437686939183,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_fpr_le_10": {
+        "threshold": 0.54,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.8105016692981127,
+          "precision": 0.5569693760781568,
+          "recall": 0.7176812359698931,
+          "f1_score": 0.6271937838383644,
+          "fpr": 0.16299587153369066,
+          "roc_auc": 0.8537840631554656,
+          "confusion_matrix": [
+            [
+              133200,
+              25939
+            ],
+            [
+              12828,
+              32610
+            ]
+          ],
+          "tn": 133200,
+          "fp": 25939,
+          "fn": 12828,
+          "tp": 32610
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.8051222398536887,
+          "precision": 0.4313163972286374,
+          "recall": 0.810766225309312,
+          "f1_score": 0.5630813296148338,
+          "fpr": 0.1959121323266157,
+          "roc_auc": 0.8861285671736407,
+          "confusion_matrix": [
+            [
+              101065,
+              24624
+            ],
+            [
+              4359,
+              18676
+            ]
+          ],
+          "tn": 101065,
+          "fp": 24624,
+          "fn": 4359,
+          "tp": 18676
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.824825882226559,
+          "precision": 0.9137648370384943,
+          "recall": 0.621970271838593,
+          "f1_score": 0.7401466057579943,
+          "fpr": 0.03931240657698057,
+          "roc_auc": 0.8562184236616291,
+          "confusion_matrix": [
+            [
+              32135,
+              1315
+            ],
+            [
+              8469,
+              13934
+            ]
+          ],
+          "tn": 32135,
+          "fp": 1315,
+          "fn": 8469,
+          "tp": 13934
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.2503715937241949,
+          "false_positives": 1516,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.136803316444035
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.16901408450704225
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.3944073455759599
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.06474820143884892
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.33275862068965517
+            }
+          },
+          "deep_path_www_fpr": 0.2226027397260274,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.036889332003988036,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_val_fpr_le_15": {
+        "threshold": 0.44,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7640497221095236,
+          "precision": 0.48074779061862677,
+          "recall": 0.7781812579779039,
+          "f1_score": 0.5943288398830134,
+          "fpr": 0.23998517019712326,
+          "roc_auc": 0.8537840631554656,
+          "confusion_matrix": [
+            [
+              120948,
+              38191
+            ],
+            [
+              10079,
+              35359
+            ]
+          ],
+          "tn": 120948,
+          "fp": 38191,
+          "fn": 10079,
+          "tp": 35359
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7386568408595788,
+          "precision": 0.3588078974121172,
+          "recall": 0.8733666160191014,
+          "f1_score": 0.5086468446601942,
+          "fpr": 0.2860313949510299,
+          "roc_auc": 0.8861285671736407,
+          "confusion_matrix": [
+            [
+              89738,
+              35951
+            ],
+            [
+              2917,
+              20118
+            ]
+          ],
+          "tn": 89738,
+          "fp": 35951,
+          "fn": 2917,
+          "tp": 20118
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8316652641756038,
+          "precision": 0.8718608775241691,
+          "recall": 0.6803106726777663,
+          "f1_score": 0.7642663724801926,
+          "fpr": 0.06696562032884903,
+          "roc_auc": 0.8562184236616291,
+          "confusion_matrix": [
+            [
+              31210,
+              2240
+            ],
+            [
+              7162,
+              15241
+            ]
+          ],
+          "tn": 31210,
+          "fp": 2240,
+          "fn": 7162,
+          "tp": 15241
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.34566473988439306,
+          "false_positives": 2093,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.19852602487333026
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.29107981220657275
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.511686143572621
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.17553956834532375
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.43448275862068964
+            }
+          },
+          "deep_path_www_fpr": 0.3116438356164384,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.06679960119641076,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "test_at_combined_val_best_f1": {
+        "threshold": 0.5,
+        "pk_overall": {
+          "records": 204577,
+          "accuracy": 0.7981053588624332,
+          "precision": 0.5326068099736622,
+          "recall": 0.7432325366433382,
+          "f1_score": 0.6205337865772429,
+          "fpr": 0.18622713476897554,
+          "roc_auc": 0.8537840631554656,
+          "confusion_matrix": [
+            [
+              129503,
+              29636
+            ],
+            [
+              11667,
+              33771
+            ]
+          ],
+          "tn": 129503,
+          "fp": 29636,
+          "fn": 11667,
+          "tp": 33771
+        },
+        "kaggle_subset": {
+          "records": 148724,
+          "accuracy": 0.7864971356337914,
+          "precision": 0.4078474483108537,
+          "recall": 0.8375081397872802,
+          "f1_score": 0.548559079858396,
+          "fpr": 0.2228516417506703,
+          "roc_auc": 0.8861285671736407,
+          "confusion_matrix": [
+            [
+              97679,
+              28010
+            ],
+            [
+              3743,
+              19292
+            ]
+          ],
+          "tn": 97679,
+          "fp": 28010,
+          "fn": 3743,
+          "tp": 19292
+        },
+        "phiusiil_subset": {
+          "records": 55853,
+          "accuracy": 0.8290154512738797,
+          "precision": 0.8990375659733002,
+          "recall": 0.6462973708878276,
+          "f1_score": 0.7519995845019217,
+          "fpr": 0.04860986547085202,
+          "roc_auc": 0.8562184236616291,
+          "confusion_matrix": [
+            [
+              31824,
+              1626
+            ],
+            [
+              7924,
+              14479
+            ]
+          ],
+          "tn": 31824,
+          "fp": 1626,
+          "fn": 7924,
+          "tp": 14479
+        },
+        "cc_tranco_legit_test": {
+          "records": 6055,
+          "overall_fpr": 0.292485549132948,
+          "false_positives": 1771,
+          "by_bucket": {
+            "deep_path": {
+              "records": 2171,
+              "fpr": 0.16075541225241824
+            },
+            "homepage": {
+              "records": 213,
+              "fpr": 0.26291079812206575
+            },
+            "non_www_subdomain": {
+              "records": 2396,
+              "fpr": 0.44657762938230383
+            },
+            "query_param": {
+              "records": 695,
+              "fpr": 0.1093525179856115
+            },
+            "shallow_path": {
+              "records": 580,
+              "fpr": 0.3793103448275862
+            }
+          },
+          "deep_path_www_fpr": 0.2628424657534247,
+          "deep_path_www_records": 1168,
+          "deep_path_bare_fpr": 0.04187437686939183,
+          "deep_path_bare_records": 1003
+        }
+      },
+      "top_feature_importances": {
+        "path_length": 0.1762471492638716,
+        "subdomain_depth": 0.13299026833756544,
+        "dot_count": 0.11406736138285638,
+        "hostname_length": 0.10552126249271968,
+        "url_length": 0.08890756738297978,
+        "special_char_ratio": 0.08687382968894287,
+        "url_entropy": 0.08016607685259641,
+        "digit_ratio": 0.07635469934657431,
+        "hyphen_count": 0.05773838841142136,
+        "has_risky_tld": 0.03632072465141911,
+        "query_param_count": 0.015030954808502663,
+        "suspicious_keyword_count": 0.01241757681247079,
+        "underscore_count": 0.009718070113472277,
+        "at_symbol_count": 0.003934706019410351,
+        "has_ip_host": 0.002559365913525127,
+        "is_shortener": 0.0008592471285677111,
+        "double_slash_in_path": 0.00019174916800880284,
+        "has_punycode": 9.671702745619056e-05,
+        "has_port": 4.285197638990148e-06
+      }
+    }
+  },
+  "summary_deltas_at_0_60": {
+    "B1_minus_A_pk_fpr_pp": -3.961,
+    "B1_minus_A_pk_recall_pp": -6.726,
+    "B1_minus_A_pk_f1_pp": -0.24,
+    "B1_minus_A_cc_test_fpr_pp": -18.827,
+    "B2_minus_A_pk_fpr_pp": -3.06,
+    "B2_minus_A_pk_recall_pp": -4.941,
+    "B2_minus_A_pk_f1_pp": -0.019,
+    "B2_minus_A_cc_test_fpr_pp": -17.77
+  },
+  "probe_urls": [
+    {
+      "tag": "LEGIT_KEY",
+      "url": "https://www.bbc.co.uk/news/world",
+      "prob_A_baseline": 0.950845631408833,
+      "prob_B1_plus_CC_raw": 0.947137338039385,
+      "prob_B2_plus_CC_50_50": 0.9357321625699578
+    },
+    {
+      "tag": "LEGIT_KEY",
+      "url": "https://bbc.co.uk/news/world",
+      "prob_A_baseline": 0.4256052914616889,
+      "prob_B1_plus_CC_raw": 0.3930913706037731,
+      "prob_B2_plus_CC_50_50": 0.4130406592603985
+    },
+    {
+      "tag": "LEGIT_KEY",
+      "url": "https://www.bbc.co.uk",
+      "prob_A_baseline": 0.09121297639009096,
+      "prob_B1_plus_CC_raw": 0.09888928626299151,
+      "prob_B2_plus_CC_50_50": 0.1095780309307739
+    },
+    {
+      "tag": "LEGIT_KEY",
+      "url": "https://bbc.co.uk",
+      "prob_A_baseline": 0.8253674913148279,
+      "prob_B1_plus_CC_raw": 0.8040790081990264,
+      "prob_B2_plus_CC_50_50": 0.8085370962983195
+    },
+    {
+      "tag": "LEGIT_KEY",
+      "url": "https://google.com",
+      "prob_A_baseline": 0.9430786056667981,
+      "prob_B1_plus_CC_raw": 0.9061479621189489,
+      "prob_B2_plus_CC_50_50": 0.9222172491061829
+    },
+    {
+      "tag": "LEGIT_KEY",
+      "url": "https://www.google.com",
+      "prob_A_baseline": 0.22370017148770605,
+      "prob_B1_plus_CC_raw": 0.2281563543463656,
+      "prob_B2_plus_CC_50_50": 0.2578254786034843
+    },
+    {
+      "tag": "LEGIT_KEY",
+      "url": "https://www.google.com/search?q=weather",
+      "prob_A_baseline": 0.765954961812505,
+      "prob_B1_plus_CC_raw": 0.38626296575275165,
+      "prob_B2_plus_CC_50_50": 0.42266416781857574
+    },
+    {
+      "tag": "LEGIT_DEEP",
+      "url": "https://github.com/torvalds/linux",
+      "prob_A_baseline": 0.1832632082203954,
+      "prob_B1_plus_CC_raw": 0.1706623130743762,
+      "prob_B2_plus_CC_50_50": 0.2046639248405238
+    },
+    {
+      "tag": "LEGIT_DEEP",
+      "url": "https://www.github.com/torvalds/linux",
+      "prob_A_baseline": 0.8803224022156064,
+      "prob_B1_plus_CC_raw": 0.7173495716827277,
+      "prob_B2_plus_CC_50_50": 0.7491610302604192
+    },
+    {
+      "tag": "LEGIT_DEEP",
+      "url": "https://en.wikipedia.org/wiki/Phishing",
+      "prob_A_baseline": 0.8557177334938443,
+      "prob_B1_plus_CC_raw": 0.7638933115223757,
+      "prob_B2_plus_CC_50_50": 0.8007373759964644
+    },
+    {
+      "tag": "LEGIT_DEEP",
+      "url": "https://www.abc.net.au/news",
+      "prob_A_baseline": 0.855579452752163,
+      "prob_B1_plus_CC_raw": 0.7914499362353138,
+      "prob_B2_plus_CC_50_50": 0.7891541242843593
+    },
+    {
+      "tag": "LEGIT_DEEP",
+      "url": "https://www.gov.uk/browse/benefits",
+      "prob_A_baseline": 0.3461144829686535,
+      "prob_B1_plus_CC_raw": 0.3183880771173412,
+      "prob_B2_plus_CC_50_50": 0.3468092779418633
+    },
+    {
+      "tag": "LEGIT_DEEP",
+      "url": "https://www.maptiler.com/on-prem-datasets/dataset/contours/europe/poland/podlaskie/",
+      "prob_A_baseline": 0.6004379004202676,
+      "prob_B1_plus_CC_raw": 0.2632796635780519,
+      "prob_B2_plus_CC_50_50": 0.22959301903035623
+    },
+    {
+      "tag": "PHISH_OBV",
+      "url": "http://secure-paypal-login.verify-account.tk/login?otp=9812",
+      "prob_A_baseline": 0.7741501457501226,
+      "prob_B1_plus_CC_raw": 0.7553284182655057,
+      "prob_B2_plus_CC_50_50": 0.7575505286770627
+    },
+    {
+      "tag": "PHISH_FN",
+      "url": "https://lamture.com/brauntrucking.com_invoicea293179_open_onedriveportal_document",
+      "prob_A_baseline": 0.031924260250711205,
+      "prob_B1_plus_CC_raw": 0.025829671285030636,
+      "prob_B2_plus_CC_50_50": 0.03637586387133193
+    },
+    {
+      "tag": "PHISH_FN",
+      "url": "https://phamarpillscentre.com/boxload/seleccione_medio_de_pago_codigo.php",
+      "prob_A_baseline": 0.030191913326059517,
+      "prob_B1_plus_CC_raw": 0.032449269593758885,
+      "prob_B2_plus_CC_50_50": 0.047671078631911695
+    },
+    {
+      "tag": "PHISH_FN",
+      "url": "https://precisesystems.com/wp-content/upgrade/usps-manage-informed-delivery",
+      "prob_A_baseline": 0.016447858870119052,
+      "prob_B1_plus_CC_raw": 0.014812522245304056,
+      "prob_B2_plus_CC_50_50": 0.016784420257840705
+    }
+  ],
+  "experimental_candidate_model_path": "models/multi_threat/phishing_rf_cc_tranco_ab_candidate.joblib",
+  "experimental_candidate_model_size_bytes": 24632215,
+  "total_pipeline_seconds": 89.747
+}

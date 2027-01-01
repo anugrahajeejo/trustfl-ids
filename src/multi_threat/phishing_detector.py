@@ -4,8 +4,10 @@ otherwise builds a clearly labeled synthetic demo baseline for end-to-end API te
 
 import json
 import math
+import os
 from pathlib import Path
 import re
+import threading
 from urllib.parse import urlparse
 
 import joblib
@@ -15,10 +17,27 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from sklearn.model_selection import train_test_split
 
+try:
+    from .url_features import (
+        EXTRACTOR_VERSION as V2_EXTRACTOR_VERSION,
+        extract_url_features as extract_url_features_v2,
+    )
+except ImportError:
+    from url_features import (
+        EXTRACTOR_VERSION as V2_EXTRACTOR_VERSION,
+        extract_url_features as extract_url_features_v2,
+    )
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA_CSV = ROOT / "data" / "phishing" / "phishing.csv"
+REAL_MODEL_PATH = ROOT / "models" / "multi_threat" / "phishing_rf_real_balanced.joblib"
+REAL_METRICS_PATH = ROOT / "results" / "multi_threat" / "phishing_real_balanced_metrics.json"
 MODEL_PATH = ROOT / "models" / "multi_threat" / "phishing_rf.joblib"
 METRICS_PATH = ROOT / "results" / "multi_threat" / "phishing_metrics.json"
+LEGACY_EXTRACTOR_VERSION = "legacy_v1"
+
+_CACHE_LOCK = threading.Lock()
+_MODEL_CACHE: dict[str, tuple[int, dict, bool]] = {}
 
 SUSPICIOUS_WORDS = (
     "login", "verify", "secure", "account", "update", "bank", "signin", "confirm",
@@ -190,13 +209,117 @@ def train():
     return metrics
 
 
-def predict_url(url: str) -> dict:
+def clear_model_cache() -> None:
+    """Clear the in-memory phishing model cache."""
+    with _CACHE_LOCK:
+        _MODEL_CACHE.clear()
+
+
+def _format_model_path(path: Path) -> str:
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(resolved.as_posix())
+
+
+def _resolve_candidate_model_paths() -> list[tuple[Path, bool]]:
+    """Return ordered (path, is_fallback) candidates honoring PHISHING_MODEL_PATH override."""
+    env_override = (os.getenv("PHISHING_MODEL_PATH") or "").strip()
+    primary = Path(env_override) if env_override else REAL_MODEL_PATH
+    candidates: list[tuple[Path, bool]] = [(primary, False)]
+    if primary.resolve() != MODEL_PATH.resolve():
+        candidates.append((MODEL_PATH, True))
+    return candidates
+
+
+def _resolve_threshold(bundle: dict) -> float:
+    """Resolve classification threshold: env override -> bundle -> training_config -> 0.5."""
+    raw_env = (os.getenv("PHISHING_THRESHOLD") or "").strip()
+    if raw_env:
+        try:
+            thr = float(raw_env)
+        except ValueError as exc:
+            raise ValueError(f"Invalid PHISHING_THRESHOLD '{raw_env}': must be a float in (0, 1).") from exc
+        if not (0.0 < thr < 1.0):
+            raise ValueError(f"Invalid PHISHING_THRESHOLD '{raw_env}': must be strictly between 0 and 1.")
+        return thr
+
+    for raw in (
+        bundle.get("threshold"),
+        (bundle.get("training_config") or {}).get("threshold"),
+    ):
+        if raw is not None:
+            thr = float(raw)
+            if 0.0 < thr < 1.0:
+                return thr
+    return 0.5
+
+
+def _load_bundle_cached(path: Path, is_fallback: bool) -> dict:
+    resolved = path.resolve()
+    mtime_ns = resolved.stat().st_mtime_ns
+    cache_key = str(resolved)
+    with _CACHE_LOCK:
+        cached = _MODEL_CACHE.get(cache_key)
+        if cached is not None and cached[0] == mtime_ns and cached[2] == is_fallback:
+            return cached[1]
+    bundle = joblib.load(resolved)
+    with _CACHE_LOCK:
+        _MODEL_CACHE[cache_key] = (mtime_ns, bundle, is_fallback)
+    return bundle
+
+
+def _load_active_model() -> tuple[dict, Path, bool]:
+    """Load the active real phishing model with automatic fallback to the synthetic baseline."""
+    for path, is_fallback in _resolve_candidate_model_paths():
+        if not path.exists():
+            continue
+        try:
+            bundle = _load_bundle_cached(path, is_fallback=is_fallback)
+            return bundle, path.resolve(), is_fallback
+        except Exception:
+            if not is_fallback:
+                continue
+            raise
+
     if not MODEL_PATH.exists():
         train()
-    bundle = joblib.load(MODEL_PATH)
-    feats = extract_url_features(url)
+    bundle = _load_bundle_cached(MODEL_PATH, is_fallback=True)
+    return bundle, MODEL_PATH.resolve(), True
+
+
+def get_active_model_info() -> dict:
+    """Return metadata describing the currently active phishing model without modifying files."""
+    bundle, model_path, is_fallback = _load_active_model()
+    extractor_version = bundle.get("extractor_version") or LEGACY_EXTRACTOR_VERSION
+    threshold = _resolve_threshold(bundle)
+    env_metrics = (os.getenv("PHISHING_METRICS_PATH") or "").strip()
+    if is_fallback:
+        metrics_path = METRICS_PATH
+    else:
+        metrics_path = Path(env_metrics) if env_metrics else REAL_METRICS_PATH
+    return {
+        "model_path": _format_model_path(model_path),
+        "metrics_path": _format_model_path(metrics_path),
+        "is_fallback": bool(is_fallback),
+        "source": bundle.get("source"),
+        "model_variant": bundle.get("model_variant"),
+        "extractor_version": extractor_version,
+        "threshold": float(threshold),
+        "threshold_status": bundle.get("threshold_status"),
+        "dataset_provenance": bundle.get("dataset_provenance"),
+    }
+
+
+def predict_url(url: str) -> dict:
+    bundle, model_path, is_fallback = _load_active_model()
+    extractor_version = bundle.get("extractor_version") or LEGACY_EXTRACTOR_VERSION
+    use_v2 = extractor_version == V2_EXTRACTOR_VERSION
+    feats = extract_url_features_v2(url) if use_v2 else extract_url_features(url)
     vec = np.array([[feats[k] for k in bundle["feature_names"]]], dtype=np.float32)
     prob = float(bundle["model"].predict_proba(vec)[0][1])
+    threshold = _resolve_threshold(bundle)
 
     indicators = []
     if feats["has_ip_host"]:
@@ -206,7 +329,10 @@ def predict_url(url: str) -> dict:
     if feats["suspicious_keyword_count"] >= 2:
         indicators.append(f"Multiple phishing keywords ({int(feats['suspicious_keyword_count'])})")
     if not feats["has_https"]:
-        indicators.append("Unencrypted HTTP scheme")
+        if use_v2:
+            indicators.append("Unencrypted HTTP scheme (advisory only; not used by ML model)")
+        else:
+            indicators.append("Unencrypted HTTP scheme")
     if feats["at_symbol_count"] > 0:
         indicators.append("Contains '@' credential/redirect trick")
     if feats["is_shortener"]:
@@ -218,19 +344,26 @@ def predict_url(url: str) -> dict:
     if feats["has_port"]:
         indicators.append("Non-standard network port specified")
 
-    verdict = "Phishing" if prob >= 0.5 else "Legitimate"
-    severity = "critical" if prob >= 0.85 else "warning" if prob >= 0.5 else "info"
+    is_threat = bool(prob >= threshold)
+    verdict = "Phishing" if is_threat else "Legitimate"
+    severity = "critical" if prob >= max(0.85, threshold) else "warning" if is_threat else "info"
     return {
         "threat_type": "phishing",
         "url": url,
         "verdict": verdict,
-        "is_threat": bool(prob >= 0.5),
-        "confidence": round(prob if prob >= 0.5 else 1.0 - prob, 4),
+        "is_threat": is_threat,
+        "confidence": round(prob if is_threat else 1.0 - prob, 4),
         "risk_score": round(prob, 4),
+        "threshold": round(float(threshold), 4),
         "severity": severity,
         "indicators": indicators,
         "features": feats,
         "model_source": bundle["source"],
+        "model_variant": bundle.get("model_variant"),
+        "extractor_version": extractor_version,
+        "is_fallback": bool(is_fallback),
+        "model_path": _format_model_path(model_path),
+        "dataset_provenance": bundle.get("dataset_provenance"),
     }
 
 

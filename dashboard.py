@@ -1,6 +1,9 @@
 
 import json
+import os
 from pathlib import Path
+from urllib import error as urllib_error
+from urllib import request as urllib_request
 
 import numpy as np
 import pandas as pd
@@ -14,6 +17,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 MODELS = ROOT / "models"
+API_BASE_URL = os.getenv("TRUSTFL_API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 CIC_DATA = ROOT / "data" / "cicids2017" / "processed"
 NSL_DATA = ROOT / "data" / "processed"
@@ -126,25 +130,164 @@ def load_partition_summary(path, training_data_path=None):
         return None
 
 
+def api_get(path, timeout=4.0):
+    """Fetch JSON from the shared FastAPI backend. Returns (data, error)."""
+    url = f"{API_BASE_URL}{path}"
+    req = urllib_request.Request(url, method="GET")
+    try:
+        with urllib_request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8")), None
+    except urllib_error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", errors="ignore")
+        except Exception:
+            pass
+        return None, f"HTTP {exc.code} from {path}: {body or exc.reason}"
+    except Exception as exc:
+        return None, f"Could not reach FastAPI backend at {url}: {exc}"
+
+
+def api_post(path, payload, timeout=10.0):
+    """POST JSON to the shared FastAPI backend. Returns (data, error)."""
+    url = f"{API_BASE_URL}{path}"
+    body_bytes = json.dumps(payload).encode("utf-8")
+    req = urllib_request.Request(
+        url,
+        data=body_bytes,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib_request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8")), None
+    except urllib_error.HTTPError as exc:
+        err_text = ""
+        try:
+            raw = exc.read().decode("utf-8", errors="ignore")
+            parsed = json.loads(raw)
+            err_text = parsed.get("detail") or raw
+        except Exception:
+            err_text = str(exc.reason)
+        return None, f"HTTP {exc.code} from {path}: {err_text}"
+    except Exception as exc:
+        return None, f"Could not reach FastAPI backend at {url}: {exc}"
+
+
+def render_phishing_scanner(ph_info=None, form_key="streamlit_phishing_scan_form"):
+    """Shared live phishing URL scanner backed by FastAPI /api/analyze/phishing."""
+    st.subheader("Live Phishing URL Scanner (FastAPI /api/analyze/phishing)")
+    if isinstance(ph_info, dict):
+        ph_fallback = bool(ph_info.get("is_fallback")) or ph_info.get("source") != "real_public_dataset"
+        thr_label = fmt_num(ph_info.get("threshold"), 2)
+        if ph_info.get("threshold_status"):
+            thr_label = f"{thr_label} ({ph_info['threshold_status']})"
+        if ph_fallback:
+            st.warning(
+                "Active scanner model: Synthetic fallback baseline. Predictions do not reflect "
+                "real-dataset model performance."
+            )
+        st.caption(
+            f"Active model: `{ph_info.get('model_path') or 'Not available'}` | "
+            f"Variant: `{ph_info.get('model_variant') or 'Not available'}` | "
+            f"Threshold: `{thr_label}` | "
+            f"Fallback: `{'Yes (Synthetic)' if ph_fallback else 'No'}`"
+        )
+    else:
+        st.caption("Active phishing model metadata is currently unavailable from FastAPI.")
+
+    with st.form(form_key):
+        url_input = st.text_input(
+            "Target URL",
+            value="https://www.google.com",
+            placeholder="https://example.com",
+        )
+        submitted = st.form_submit_button("Scan URL")
+    if submitted:
+        trimmed = url_input.strip()
+        if not trimmed:
+            st.error("Please enter a URL to scan.")
+        else:
+            with st.spinner("Scanning URL via FastAPI..."):
+                scan_res, scan_err = api_post("/api/analyze/phishing", {"url": trimmed})
+            if scan_err:
+                st.error(f"Phishing scan failed: {scan_err}")
+            elif isinstance(scan_res, dict):
+                res_fallback = bool(scan_res.get("is_fallback")) or (
+                    bool(scan_res.get("model_source")) and scan_res.get("model_source") != "real_public_dataset"
+                )
+                if res_fallback:
+                    st.warning("Fallback active: this prediction came from the synthetic baseline model.")
+                c1, c2, c3, c4 = st.columns(4)
+                c1.metric("Verdict", str(scan_res.get("verdict") or "Unknown"))
+                c2.metric("Risk Score", fmt_pct(scan_res.get("risk_score")))
+                c3.metric("Confidence", fmt_pct(scan_res.get("confidence")))
+                c4.metric("Threshold", fmt_num(scan_res.get("threshold"), 2))
+                indicators = scan_res.get("indicators") or []
+                if indicators:
+                    st.markdown("**Indicators:**")
+                    for ind in indicators:
+                        st.write(f"- {ind}")
+                st.caption(
+                    f"Model source: {scan_res.get('model_source') or 'Not available'} | "
+                    f"Variant: {scan_res.get('model_variant') or 'Not available'} | "
+                    f"Extractor: {scan_res.get('extractor_version') or 'Not available'} | "
+                    f"Fallback: {'Yes (Synthetic)' if res_fallback else 'No'}"
+                )
+
+
+def fmt_pct(value):
+    if isinstance(value, (int, float)) and np.isfinite(value):
+        return f"{float(value) * 100:.2f}%"
+    return "Not available"
+
+
+def fmt_num(value, digits=2):
+    if isinstance(value, (int, float)) and np.isfinite(value):
+        return f"{float(value):.{digits}f}"
+    return "Not available"
+
+
+def compute_binary_fpr(metrics):
+    """Compute exact binary Normal/Benign FPR = FP / (FP + TN) from a 2x2 CM."""
+    if not isinstance(metrics, dict):
+        return None
+    cm = metrics.get("confusion_matrix")
+    if not isinstance(cm, list) or len(cm) != 2 or not isinstance(cm[0], list) or len(cm[0]) < 2:
+        return None
+    try:
+        tn, fp = float(cm[0][0]), float(cm[0][1])
+    except (TypeError, ValueError):
+        return None
+    denom = tn + fp
+    if denom <= 0:
+        return None
+    return fp / denom
+
+
 def metric_value(metrics, key, default=None):
     """Safely read a metric from a JSON dictionary."""
     if not isinstance(metrics, dict):
         return default
 
+    if key == "binary_fpr":
+        return compute_binary_fpr(metrics)
+
     return metrics.get(key, default)
 
 
 def show_metric_cards(metrics, labels=None):
-    """Display four common binary classification metrics."""
+    """Display binary classification metrics including Normal/Benign FPR when CM exists."""
     if not isinstance(metrics, dict):
         st.info("Metrics file is not available yet.")
         return
 
     labels = labels or [
         ("Accuracy", "accuracy"),
-        ("Precision", "precision"),
-        ("Recall", "recall"),
-        ("F1-score", "f1_score"),
+        ("Precision (Binary)", "precision"),
+        ("Recall (Binary)", "recall"),
+        ("F1-score (Binary)", "f1_score"),
+        ("Binary FPR (Normal)", "binary_fpr"),
     ]
 
     columns = st.columns(len(labels))
@@ -153,7 +296,7 @@ def show_metric_cards(metrics, labels=None):
         value = metric_value(metrics, key)
 
         if value is None:
-            column.metric(label, "N/A")
+            column.metric(label, "Not available")
         else:
             column.metric(label, f"{float(value):.2%}")
 
@@ -191,23 +334,28 @@ def show_confusion_matrix(metrics, title):
         tn, fp = matrix[0]
         fn, tp = matrix[1]
 
-        a, b, c, d = st.columns(4)
+        a, b, c, d, e = st.columns(5)
         a.metric("True Negatives", f"{tn:,}")
         b.metric("False Positives", f"{fp:,}")
         c.metric("False Negatives", f"{fn:,}")
         d.metric("True Positives", f"{tp:,}")
+        e.metric(
+            "Binary FPR (Normal)",
+            f"{(fp / (fp + tn)):.2%}" if (fp + tn) > 0 else "Not available",
+        )
 
     except (ValueError, TypeError):
         st.warning(f"{title}: could not display the confusion matrix.")
 
 
 def show_metrics_comparison(models):
-    """Compare available metrics from multiple experiments."""
+    """Compare available binary classification metrics from multiple experiments."""
     metric_keys = [
         ("Accuracy", "accuracy"),
-        ("Precision", "precision"),
-        ("Recall", "recall"),
-        ("F1-score", "f1_score"),
+        ("Precision (Binary)", "precision"),
+        ("Recall (Binary)", "recall"),
+        ("F1-score (Binary)", "f1_score"),
+        ("Binary FPR", "binary_fpr"),
     ]
 
     rows = []
@@ -219,7 +367,7 @@ def show_metrics_comparison(models):
         row = {"Experiment": model_name}
 
         for label, key in metric_keys:
-            value = metrics.get(key)
+            value = metric_value(metrics, key)
 
             row[label] = (
                 float(value) * 100
@@ -236,7 +384,7 @@ def show_metrics_comparison(models):
     frame = pd.DataFrame(rows).set_index("Experiment")
 
     st.dataframe(
-        frame.style.format("{:.2f}%"),
+        frame.style.format("{:.2f}%", na_rep="Not available"),
         use_container_width=True,
     )
 
@@ -379,6 +527,8 @@ page = st.sidebar.radio(
     "Select a section",
     [
         "Overview",
+        "Multi-Threat & Phishing Scanner",
+        "Common Crawl + Tranco",
         "NSL-KDD Experiments",
         "CIC-IDS2017 Experiments",
         "UNSW-NB15 Experiments",
@@ -395,18 +545,16 @@ st.sidebar.write(
     "**Datasets:** NSL-KDD + CIC-IDS2017 + UNSW-NB15"
 )
 
-st.sidebar.write("**NSL-KDD input features:** 122")
-st.sidebar.write("**CIC-IDS2017 input features:** 69")
-st.sidebar.write("**UNSW-NB15 input features:** 194")
-
+st.sidebar.write("**Binary FL feature counts:** NSL 122 | CIC 69 | UNSW 194")
 st.sidebar.write("**Federated clients:** 3")
-st.sidebar.write("**CIC FedAvg rounds:** 10")
-st.sidebar.write("**UNSW FedAvg rounds:** 20")
-st.sidebar.write("**Aggregation:** FedAvg")
+st.sidebar.write("**Legacy baseline rounds:** CIC 10 (orig) | UNSW 20")
+st.sidebar.write("**Shared FastAPI:**")
+st.sidebar.code(API_BASE_URL, language=None)
 
 st.sidebar.caption(
-    "Results are read from local project files. "
-    "Missing files are not replaced with invented measurements."
+    "Legacy binary baselines load from local files. Multiclass IDS, "
+    "phishing, malware, TrustFL v2, DP, and TLS status load from FastAPI "
+    "as the single source of truth. Missing values are never fabricated."
 )
 
 
@@ -437,10 +585,27 @@ if page == "Overview":
     )
 
     st.info(
-        "Trust-based aggregation is under development. "
-        "The completed FedAvg experiments are shown separately "
-        "from the trust-specific data preparation."
+        "This dashboard separates legacy binary baselines (local JSONs), "
+        "TrustFL v2 / DP / TLS federated runs (FastAPI /api/experiments & /api/dp/summary), "
+        "multiclass centralized IDS models, and binary phishing/malware detectors "
+        "(FastAPI /api/multi-threat/summary). Never compare macro multiclass metrics "
+        "directly against binary Attack metrics."
     )
+
+    with st.spinner("Checking live FastAPI backend status..."):
+        api_overview, api_ov_err = api_get("/api/overview")
+    if api_ov_err:
+        st.warning(f"Shared FastAPI backend unavailable ({api_ov_err}). Local baseline files remain visible below.")
+    elif isinstance(api_overview, dict) and isinstance(api_overview.get("kpis"), dict):
+        k = api_overview["kpis"]
+        st.subheader("Live TrustFL-IDS Backend KPIs (FastAPI)")
+        ka, kb, kc, kd, ke, kf = st.columns(6)
+        ka.metric("Total Experiments", k.get("total_experiments", "N/A"))
+        kb.metric("TLS-Encrypted Runs", k.get("tls_encrypted_runs", "N/A"))
+        kc.metric("DP-Protected Runs", k.get("dp_protected_runs", "N/A"))
+        kd.metric("Quarantine Events", k.get("quarantined_events", "N/A"))
+        ke.metric("Multiclass IDS Models", k.get("multiclass_models", "N/A"))
+        kf.metric("Active Alerts", k.get("active_alerts", "N/A"))
 
     st.subheader("Project at a glance")
 
@@ -573,8 +738,12 @@ if page == "Overview":
         },
         {
             "Stage": 7,
-            "Component": "Trust-aware aggregation",
-            "Status": "Pending implementation and evaluation",
+            "Component": "Trust-aware aggregation (TrustFL v2)",
+            "Status": (
+                "Implemented (results under results/trustfl/)"
+                if (RESULTS / "trustfl").exists() and any((RESULTS / "trustfl").glob("*.json"))
+                else "Not found locally"
+            ),
         },
     ])
 
@@ -611,18 +780,555 @@ if page == "Overview":
         Saved experiment metrics and confusion matrices are
         displayed under each dataset's section.
 
-        **5. Proposed trust extension**
+        **5. Reputation-based trust, DP & TLS (TrustFL v2)**
 
-        The trust-aware server/client implementation and
-        adversarial evaluation remain under development.
+        TrustFL v2 experiments (`results/trustfl/*.json`) implement trust-weighted
+        aggregation, malicious client isolation, optional Opacus Differential Privacy,
+        and gRPC TLS encryption. See **Trust-Based Aggregation** and the React dashboard's
+        **TLS, DP & Reports** tab for live API results.
         """
     )
 
     st.warning(
-        "Federated learning does not automatically guarantee "
-        "privacy. A formal privacy mechanism or secure aggregation "
-        "must be implemented and evaluated separately."
+        "Federated learning alone does not guarantee privacy. Use DP-protected "
+        "TrustFL v2 runs (and inspect epsilon/delta) when formal privacy guarantees are required."
     )
+
+
+# ============================================================
+# 5B. MULTI-THREAT & LIVE PHISHING SCANNER (SHARED FASTAPI)
+# ============================================================
+
+elif page == "Multi-Threat & Phishing Scanner":
+
+    st.header("Multi-Threat Detection & Live Phishing Scanner")
+    st.caption(
+        f"Powered by the shared FastAPI backend ({API_BASE_URL}/api/multi-threat/summary "
+        "and /api/analyze/phishing) — identical source of truth to the React dashboard."
+    )
+
+    with st.spinner("Loading multi-threat metrics from FastAPI..."):
+        mt_summary, mt_err = api_get("/api/multi-threat/summary")
+
+    if mt_err:
+        st.error(
+            f"Could not load multi-threat metrics from the FastAPI backend: {mt_err}. "
+            "Start the backend with: uvicorn backend.main:app --host 127.0.0.1 --port 8000"
+        )
+    elif not isinstance(mt_summary, dict):
+        st.warning("Backend returned an empty multi-threat summary.")
+    else:
+        # -------- 1. Multiclass IDS (Centralized MLPs — Macro) --------
+        st.subheader("1. Multiclass IDS Models (Centralized MLPs — Macro Averaging)")
+        st.caption(
+            "Task: multiclass (average=macro, OvR FPR). Displayed separately from binary "
+            "federated/centralized experiments and binary phishing/malware detectors."
+        )
+        mc_dict = mt_summary.get("intrusion_multiclass") or {}
+        if not mc_dict:
+            st.info("No multiclass IDS metrics are available from /api/multi-threat/summary.")
+        else:
+            mc_rows = []
+            for m in mc_dict.values():
+                status_parts = [
+                    "Real Dataset" if m.get("source") == "real_public_dataset" else str(m.get("source") or "Unknown")
+                ]
+                if m.get("source_data_present") is False:
+                    status_parts.append("Source CSV Missing / Leakage")
+                if m.get("confusion_matrix_available") is False:
+                    status_parts.append("No Full CM")
+                mc_rows.append({
+                    "Dataset / Model": f"{m.get('dataset_display')} ({m.get('num_classes')}-class, {m.get('model_type', 'centralized_mlp')}, {m.get('input_features')} feat)",
+                    "Test N": m.get("test_records"),
+                    "Accuracy": fmt_pct(m.get("accuracy")),
+                    "Macro Prec": fmt_pct(m.get("macro_precision")),
+                    "Macro Recall": fmt_pct(m.get("macro_recall")),
+                    "Macro F1": fmt_pct(m.get("macro_f1")),
+                    "Macro FPR (OvR)": fmt_pct(m.get("macro_fpr")),
+                    "Normal/Benign FPR (Binary)": fmt_pct(m.get("binary_normal_fpr")),
+                    "Data & Status": " | ".join(status_parts),
+                })
+            st.dataframe(pd.DataFrame(mc_rows), use_container_width=True, hide_index=True)
+
+            mc_keys = list(mc_dict.keys())
+            sel_key = st.selectbox(
+                "Inspect per-class metrics & reproducibility warnings",
+                options=mc_keys,
+                format_func=lambda k: f"{mc_dict[k].get('dataset_display', k)} ({mc_dict[k].get('num_classes')}-class)",
+            )
+            sel = mc_dict[sel_key]
+            st.caption(
+                f"Task: {sel.get('task_type', 'multiclass')} | Avg: {sel.get('averaging', 'macro')} | "
+                f"Model: {sel.get('model_type', 'centralized_mlp')} | "
+                f"Eval: {sel.get('evaluation_method') or sel.get('metrics_source') or 'Not available'} | "
+                f"Source: {sel.get('source_file', 'results/multi_threat/summary.json')} | "
+                f"Train / Test: {sel.get('train_records')} / {sel.get('test_records')} | "
+                f"Weighted F1: {fmt_pct(sel.get('weighted_f1'))} | "
+                f"Binary Attack Recall: {fmt_pct(sel.get('binary_attack_recall'))}"
+            )
+            per_class = sel.get("per_class") or {}
+            if per_class:
+                pc_rows = [
+                    {
+                        "Class": cls_name,
+                        "Precision": fmt_pct(pc.get("precision")),
+                        "Recall": fmt_pct(pc.get("recall")),
+                        "F1": fmt_pct(pc.get("f1_score")),
+                        "OvR FPR": fmt_pct(pc.get("fpr")),
+                        "Support": pc.get("support"),
+                        "TP": pc.get("tp"),
+                        "FP": pc.get("fp"),
+                        "FN": pc.get("fn"),
+                        "TN": pc.get("tn"),
+                    }
+                    for cls_name, pc in per_class.items()
+                ]
+                st.dataframe(pd.DataFrame(pc_rows), use_container_width=True, hide_index=True)
+            warnings = sel.get("evaluation_warnings") or []
+            if warnings:
+                st.warning(
+                    f"**Reproducibility & Methodology Warnings ({sel.get('dataset_display')}):**\n"
+                    + "\n".join(f"- {w}" for w in warnings)
+                )
+
+        # -------- 2. Binary Multi-Threat Detectors --------
+        st.divider()
+        st.subheader("2. Binary Multi-Threat Detectors (Binary Metrics — Not Macro)")
+        ph = mt_summary.get("phishing")
+        mal = mt_summary.get("malware")
+        bin_rows = []
+        if isinstance(ph, dict):
+            ph_fallback = bool(ph.get("is_fallback")) or ph.get("source") != "real_public_dataset"
+            thr_str = fmt_num(ph.get("threshold"), 2)
+            if ph.get("threshold_status"):
+                thr_str = f"{thr_str} ({ph['threshold_status']})"
+            bin_rows.append({
+                "Detector": "Phishing URL Detector (binary, pos=Phishing)",
+                "Test N": ph.get("test_records"),
+                "Accuracy": fmt_pct(ph.get("accuracy")),
+                "Precision": fmt_pct(ph.get("precision")),
+                "Recall": fmt_pct(ph.get("recall")),
+                "F1-Score": fmt_pct(ph.get("f1_score")),
+                "Binary FPR": fmt_pct(ph.get("fpr")),
+                "Threshold": thr_str,
+                "Data Source": "Demo model: synthetic data (Fallback)" if ph_fallback else "Real Public Dataset",
+            })
+        if isinstance(mal, dict):
+            mal_synth = mal.get("source") != "real_public_dataset"
+            bin_rows.append({
+                "Detector": "Malware Telemetry Detector (binary, pos=Malware)",
+                "Test N": mal.get("test_records"),
+                "Accuracy": fmt_pct(mal.get("accuracy")),
+                "Precision": fmt_pct(mal.get("precision")),
+                "Recall": fmt_pct(mal.get("recall")),
+                "F1-Score": fmt_pct(mal.get("f1_score")),
+                "Binary FPR": fmt_pct(mal.get("fpr")),
+                "Threshold": "Not available",
+                "Data Source": "Demo model: synthetic data" if mal_synth else "Real Dataset",
+            })
+        if bin_rows:
+            st.dataframe(pd.DataFrame(bin_rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No binary phishing/malware detector metrics available.")
+        if isinstance(mal, dict) and mal.get("source") != "real_public_dataset":
+            st.caption(
+                f"Note: Malware Telemetry results are from a synthetic demo baseline "
+                f"({mal.get('test_records', 'N/A')} generated rows) and do not represent real-world detection accuracy."
+            )
+
+        # -------- 3. Phishing Detection Model Details --------
+        st.divider()
+        st.subheader("Phishing Detection Model Details")
+        if not isinstance(ph, dict):
+            st.info("Phishing model metadata is unavailable from the backend.")
+        else:
+            ph_fallback = bool(ph.get("is_fallback")) or ph.get("source") != "real_public_dataset"
+            if ph_fallback:
+                st.warning(
+                    "Warning: Synthetic Fallback Model Active. The real-dataset phishing model "
+                    "is unavailable, so predictions reflect the synthetic demo baseline."
+                )
+            p1, p2, p3, p4, p5, p6 = st.columns(6)
+            p1.metric("Accuracy", fmt_pct(ph.get("accuracy")))
+            p2.metric("Precision", fmt_pct(ph.get("precision")))
+            p3.metric("Recall", fmt_pct(ph.get("recall")))
+            p4.metric("F1-Score", fmt_pct(ph.get("f1_score")))
+            p5.metric("False Positive Rate", fmt_pct(ph.get("fpr")))
+            p6.metric("ROC-AUC", fmt_num(ph.get("roc_auc"), 4))
+
+            meta_left, meta_right = st.columns(2)
+            with meta_left:
+                st.markdown("**Model Configuration & Status**")
+                st.write(f"- **Threshold:** `{fmt_num(ph.get('threshold'), 2)}` ({ph.get('threshold_status') or 'unspecified'})")
+                st.write(f"- **Model Variant:** `{ph.get('model_variant') or 'Not available'}`")
+                st.write(f"- **Extractor Version:** `{ph.get('extractor_version') or 'Not available'}`")
+                st.write(f"- **Fallback Active:** `{'Yes (Synthetic Fallback)' if ph_fallback else 'No'}` (Backup available: `{ph.get('fallback_available')}`)")
+                st.write(f"- **Model Path:** `{ph.get('model_path') or 'Not available'}`")
+                st.write(f"- **Metrics Path:** `{ph.get('metrics_path') or 'Not available'}`")
+            with meta_right:
+                st.markdown("**Dataset Provenance**")
+                prov = ph.get("dataset_provenance")
+                if isinstance(prov, dict) and prov:
+                    for ds_key, ds_info in prov.items():
+                        st.write(f"- **{ds_key}**: `{ds_info.get('file', 'Not available')}`")
+                        st.caption(f"Labels: {ds_info.get('label_mapping', 'Not available')}")
+                        if ds_info.get("columns_used"):
+                            st.caption(f"Columns: {', '.join(ds_info['columns_used'])}")
+                else:
+                    st.write("Not available")
+
+    # -------- 4. Live Phishing URL Scanner --------
+    st.divider()
+    render_phishing_scanner(
+        ph_info=(mt_summary.get("phishing") if isinstance(mt_summary, dict) else None),
+        form_key="streamlit_phishing_scan_form",
+    )
+
+
+# ============================================================
+# 5C. COMMON CRAWL + TRANCO PHISHING DATASET (SHARED FASTAPI)
+# ============================================================
+
+elif page == "Common Crawl + Tranco":
+
+    st.header("Common Crawl + Tranco Legitimate URL Collection (Supplemental)")
+    st.caption(
+        f"Loaded from the shared FastAPI backend ({API_BASE_URL}/api/multi-threat/phishing/cc-tranco). "
+        "Legitimate-only supplemental URL collection — NOT a completed phishing training dataset on its own."
+    )
+
+    with st.spinner("Loading Common Crawl + Tranco metadata from FastAPI..."):
+        cc_data, cc_err = api_get("/api/multi-threat/phishing/cc-tranco")
+
+    if cc_err:
+        st.error(
+            f"Could not load Common Crawl + Tranco metadata from FastAPI: {cc_err}. "
+            "Start the backend with: uvicorn backend.main:app --host 127.0.0.1 --port 8000"
+        )
+    elif not isinstance(cc_data, dict):
+        st.warning("Backend returned an empty Common Crawl + Tranco payload.")
+    else:
+        ds = cc_data.get("dataset")
+        persisted = cc_data.get("persisted_training") or {}
+        active_ph = cc_data.get("active_phishing_model")
+
+        # -------- Status Banner (Honest Persisted vs In-Memory Disclosure) --------
+        if persisted.get("status") != "persisted":
+            st.warning(
+                "**Experiment Persistence Status: Dataset collected & verified on disk; "
+                "no trained Common Crawl + Tranco model or saved metrics JSON exists yet.**\n\n"
+                + str(persisted.get("note") or "")
+            )
+        else:
+            st.success(
+                f"Persisted Common Crawl + Tranco artifacts found: "
+                f"{len(persisted.get('model_files') or [])} model(s), "
+                f"{len(persisted.get('metrics_files') or [])} metrics file(s)."
+            )
+
+        # -------- 1. Dataset Overview & Verification --------
+        st.subheader("1. Dataset Identity & Collection Verification")
+        if not isinstance(ds, dict):
+            st.info(
+                "Manifest file `data/phishing/cc_tranco_manifest.json` was not found on disk. "
+                "Run `src/multi_threat/collect_cc_tranco.py` to generate it."
+            )
+        else:
+            m1, m2, m3, m4, m5, m6 = st.columns(6)
+            m1.metric("Legitimate URLs", f"{ds['legitimate_samples']:,}" if isinstance(ds.get("legitimate_samples"), int) else "Not available")
+            m2.metric("Phishing URLs", f"{ds['phishing_samples']:,}" if isinstance(ds.get("phishing_samples"), int) else "0")
+            m3.metric("Unique Domains", f"{ds['unique_domains']:,}" if isinstance(ds.get("unique_domains"), int) else "Not available")
+            m4.metric("WARC Shards", f"{ds.get('shards_queried')}/{ds.get('total_warc_shards_available')}")
+            m5.metric("HTTPS Share", fmt_pct(ds.get("https_share")))
+            m6.metric("www. Share", fmt_pct(ds.get("has_www_share")))
+
+            if ds.get("within_url_target_range") is False:
+                st.info(
+                    f"Partial collection (`allow_partial={ds.get('allow_partial')}`): "
+                    f"collected **{ds.get('legitimate_samples'):,}** legitimate URLs vs target range "
+                    f"**{ds.get('target_min_urls'):,}–{ds.get('target_max_urls'):,}** "
+                    f"across **{ds.get('unique_domains'):,}** unique domains (target: {ds.get('target_unique_domains'):,})."
+                )
+
+            st.markdown("**Collection Progress & Status**")
+            pg1, pg2, pg3 = st.columns(3)
+            shards_q = ds.get("shards_queried") or 0
+            shards_t = ds.get("total_warc_shards_available") or 1
+            urls_n = ds.get("legitimate_samples") or 0
+            urls_min = ds.get("target_min_urls") or 1
+            doms_n = ds.get("unique_domains") or 0
+            doms_t = ds.get("target_unique_domains") or 1
+            with pg1:
+                st.caption(f"WARC Shards Sampled: **{shards_q} / {shards_t}** ({shards_q / shards_t * 100:.1f}%) · Failed: {ds.get('shards_failed', 0)}")
+                st.progress(min(1.0, max(0.0, shards_q / shards_t)))
+            with pg2:
+                st.caption(f"Min URL Target: **{urls_n:,} / {urls_min:,}** ({urls_n / urls_min * 100:.1f}%)")
+                st.progress(min(1.0, max(0.0, urls_n / urls_min)))
+            with pg3:
+                st.caption(f"Domain Target: **{doms_n:,} / {doms_t:,}** ({doms_n / doms_t * 100:.1f}%)")
+                st.progress(min(1.0, max(0.0, doms_n / doms_t)))
+            if ds.get("started_at") or ds.get("completed_at"):
+                st.caption(f"Collection window (UTC): `{ds.get('started_at') or 'N/A'}` → `{ds.get('completed_at') or 'N/A'}`")
+
+            st.warning(
+                "**Why Phishing URLs = 0 (Legitimate-Only Collection — Not a Standalone Training Dataset):**\n\n"
+                "- `src/multi_threat/collect_cc_tranco.py` intentionally collects **only `label=0` (legitimate) URLs** "
+                "from Tranco-ranked domains in Common Crawl (`subset=warc`, HTTP 200, `text/html`). It was built to add "
+                "realistic benign deep-path, subdomain, and query-parameter URLs — **not** to gather phishing URLs.\n"
+                "- Because **0 phishing URLs** are included, this CSV **cannot** train a binary phishing classifier by itself "
+                "and is **not** labelled as a completed phishing training dataset.\n"
+                "- **How to build the next complete training experiment:** pair a cleaned, domain-disjoint copy of "
+                "`cc_tranco_legit.csv` with **verified labelled phishing URLs**:\n"
+                "  1. **Already on disk (`data/phishing/`):** `PhiUSIIL_Phishing_URL_Dataset.csv` (`label=0` phishing) and "
+                "`malicious_phish.csv` (Kaggle `type=phishing`, excluding `defacement` and `malware`).\n"
+                "  2. **Additional labelled phishing feeds (for future freshness & diversity):** PhishTank verified feeds, "
+                "OpenPhish, or PhishStats — with provenance logging, timestamp/source balancing, deduplication, and "
+                "strict domain-grouped train/validation/test splits."
+            )
+
+            left_col, right_col = st.columns(2)
+            with left_col:
+                st.markdown("**Source & Provenance**")
+                st.write(f"- **Dataset Name:** {ds.get('name')}")
+                st.write(f"- **Sources:** {', '.join(ds.get('sources') or [])}")
+                st.write(f"- **Common Crawl ID:** `{ds.get('cc_crawl_id') or 'Not available'}`")
+                crawl_meta = ds.get("cc_crawl_meta") or {}
+                if crawl_meta.get("from") or crawl_meta.get("to"):
+                    st.write(f"- **Crawl Window:** `{crawl_meta.get('from')}` → `{crawl_meta.get('to')}`")
+                st.write(f"- **Tranco List ID:** `{ds.get('tranco_list_id') or 'Not available'}` ({ds.get('tranco_permanent_url') or 'N/A'})")
+                st.write(f"- **Tranco Pool:** `{ds.get('tranco_pool_size')}` raw → `{ds.get('tranco_domains_after_hygiene')}` after hygiene")
+                st.write(f"- **Collector Script:** `{ds.get('collection_script')}`")
+            with right_col:
+                st.markdown("**Integrity & Sampling Checks**")
+                st.write(f"- **CSV Present:** `{ds.get('csv_present')}` (`{ds.get('csv_path')}`)")
+                st.write(f"- **CSV SHA-256:** `{str(ds.get('csv_sha256') or 'Not available')[:24]}...`")
+                st.write(f"- **DuckDB / Seed / Mode:** `{ds.get('duckdb_version')}` / `{ds.get('random_seed')}` / `{ds.get('shard_sampling_mode')}`")
+                st.write(f"- **Private Suffix Excluded:** `{ds.get('exclude_private_suffix')}`")
+                st.write(f"- **Max URLs / Domain:** `{ds.get('max_urls_per_domain')}` | **Failed Shards:** `{ds.get('shards_failed')}`")
+                st.write(
+                    f"- **Duplicates / PDFs / Non-200 / Non-HTML:** "
+                    f"`{ds.get('duplicate_canonical_keys')}` / `{ds.get('pdf_urls_found')}` / "
+                    f"`{ds.get('non_200_count')}` / `{ds.get('non_html_mime_count')}`"
+                )
+
+            # -------- 2. URL Bucket Diversity --------
+            st.divider()
+            st.subheader("2. URL Structure Diversity & Filtering Summary")
+            b_counts = ds.get("bucket_counts") or {}
+            b_actual = ds.get("actual_bucket_shares") or {}
+            b_target = ds.get("target_bucket_shares") or {}
+            b_www = ds.get("bucket_by_has_www") or {}
+            if b_counts:
+                bucket_rows = [
+                    {
+                        "URL Bucket": b,
+                        "Count": b_counts.get(b, 0),
+                        "Actual Share": fmt_pct(b_actual.get(b)),
+                        "Target Share": fmt_pct(b_target.get(b)),
+                        "non-www": (b_www.get(b) or {}).get("0", 0),
+                        "www.": (b_www.get(b) or {}).get("1", 0),
+                    }
+                    for b in b_counts
+                ]
+                st.dataframe(pd.DataFrame(bucket_rows), use_container_width=True, hide_index=True)
+                st.bar_chart(pd.DataFrame({"Count": b_counts}))
+
+            with st.expander("Filter Counters, Deduplication Stats & Top Suffixes"):
+                fc1, fc2 = st.columns(2)
+                with fc1:
+                    st.markdown("**Filter Counters**")
+                    st.json(ds.get("filter_counters") or {})
+                    st.markdown("**Deduplication vs PhiUSIIL + Kaggle**")
+                    st.json(ds.get("dedup_source_stats") or {})
+                with fc2:
+                    st.markdown("**Top TLDs & Multipart Suffixes**")
+                    tlds = ds.get("top_tlds_and_multipart_suffixes") or {}
+                    if tlds:
+                        st.dataframe(
+                            pd.DataFrame([{"Suffix": k, "URLs": v} for k, v in tlds.items()]),
+                            use_container_width=True,
+                            hide_index=True,
+                        )
+                    else:
+                        st.write("Not available")
+
+        # -------- 3. Comparison with Source-Balanced Baseline (PhiUSIIL + Kaggle) --------
+        st.divider()
+        st.subheader("3. Comparison with Active Source-Balanced Baseline (PhiUSIIL + Kaggle)")
+        if not isinstance(active_ph, dict):
+            st.info("Active source-balanced phishing model metadata is unavailable from FastAPI.")
+        else:
+            cls_dist = active_ph.get("class_distribution") or {}
+            overall_cd = cls_dist.get("overall") or {}
+            split_rep = active_ph.get("split_report") or {}
+            under_rep = active_ph.get("undersampling_report") or {}
+            train_cfg = active_ph.get("training_config") or {}
+            ph_fallback = bool(active_ph.get("is_fallback")) or active_ph.get("source") != "real_public_dataset"
+
+            comp_rows = [
+                {
+                    "Dataset": "PhiUSIIL + Kaggle (Source-Balanced Baseline)",
+                    "Legitimate": overall_cd.get("legitimate_0", "Not available"),
+                    "Phishing": overall_cd.get("phishing_1", "Not available"),
+                    "Unique Domains": split_rep.get("unique_domains_total", "Not available"),
+                    "Persisted Model": "No (Fallback Active)" if ph_fallback else "Yes",
+                    "Active in Scanner": "Yes (Fallback)" if ph_fallback else "Yes",
+                    "Role": "Current live phishing detector (phishing_rf_real_balanced.joblib)",
+                },
+                {
+                    "Dataset": "Common Crawl + Tranco (Legit-Only Supplement)",
+                    "Legitimate": ds.get("legitimate_samples") if isinstance(ds, dict) else "Not available",
+                    "Phishing": 0 if isinstance(ds, dict) else "Not available",
+                    "Unique Domains": ds.get("unique_domains") if isinstance(ds, dict) else "Not available",
+                    "Persisted Model": "Yes" if persisted.get("model_present") else "No (Not yet persisted)",
+                    "Active in Scanner": "No",
+                    "Role": "Diverse real-world legitimate URL supplement (deep paths, subdomains, queries)",
+                },
+            ]
+            st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
+
+            st.markdown("**Active Source-Balanced Model — Splits, Features & Configuration**")
+            s1, s2, s3, s4 = st.columns(4)
+            s1.metric("Outer Train (pre-balance)", f"{split_rep['outer_train_records_before_undersampling']:,}" if isinstance(split_rep.get("outer_train_records_before_undersampling"), int) else "Not available")
+            s2.metric("Balanced Train (4 groups)", f"{split_rep['balanced_train_records']:,}" if isinstance(split_rep.get("balanced_train_records"), int) else "Not available")
+            s3.metric("Untouched Outer Test", f"{split_rep['test_records']:,}" if isinstance(split_rep.get("test_records"), int) else "Not available")
+            s4.metric("Domain Overlap", str(split_rep.get("overlapping_domains_count", "Not available")))
+
+            if under_rep.get("counts_before") or under_rep.get("counts_after"):
+                st.caption(
+                    f"4-group random undersampling (outer train only; test set untouched): "
+                    f"before={under_rep.get('counts_before')} | after={under_rep.get('counts_after')}"
+                )
+
+            feat_names = active_ph.get("model_feature_names") or []
+            excl_feats = active_ph.get("excluded_model_features") or []
+            st.write(f"- **Model Features ({len(feat_names)}):** `{', '.join(feat_names) if feat_names else 'Not available'}`")
+            st.write(f"- **Excluded (Advisory-Only):** `{', '.join(excl_feats) if excl_feats else 'None'}`")
+            st.write(f"- **Extractor Version:** `{active_ph.get('extractor_version') or 'Not available'}`")
+            if train_cfg:
+                st.write(
+                    f"- **Training Config:** `{train_cfg.get('estimator')}` | "
+                    f"`n_estimators={train_cfg.get('n_estimators')}`, "
+                    f"`max_depth={train_cfg.get('max_depth')}`, "
+                    f"`min_samples_leaf={train_cfg.get('min_samples_leaf')}`, "
+                    f"`random_state={train_cfg.get('random_state')}`, "
+                    f"`sklearn={train_cfg.get('sklearn_version')}`, "
+                    f"`fit={train_cfg.get('fit_duration_seconds')}s`"
+                )
+
+            st.markdown("**Active Source-Balanced Model — Held-Out Test Metrics (Binary, pos=Phishing)**")
+            t1, t2, t3, t4, t5, t6 = st.columns(6)
+            t1.metric("Accuracy", fmt_pct(active_ph.get("accuracy")))
+            t2.metric("Precision", fmt_pct(active_ph.get("precision")))
+            t3.metric("Recall", fmt_pct(active_ph.get("recall")))
+            t4.metric("F1-Score", fmt_pct(active_ph.get("f1_score")))
+            t5.metric("False Positive Rate", fmt_pct(active_ph.get("fpr")))
+            t6.metric("ROC-AUC", fmt_num(active_ph.get("roc_auc"), 4))
+            st.caption(
+                f"Decision Threshold: {fmt_num(active_ph.get('threshold'), 2)} ({active_ph.get('threshold_status') or 'unspecified'}) | "
+                f"Metrics Source: {active_ph.get('metrics_path') or 'Not available'}"
+            )
+            show_confusion_matrix(active_ph, "Source-Balanced Phishing RF Confusion Matrix (Untouched Outer Test)")
+
+            per_src = active_ph.get("per_source_test_metrics") or {}
+            ref_50 = (active_ph.get("reference_threshold_0_50") or {}).get("test_metrics")
+            if per_src or ref_50:
+                rows = []
+                for src_key, sm in per_src.items():
+                    rows.append({
+                        "Evaluation View": f"{src_key} (t={fmt_num(active_ph.get('threshold'), 2)} provisional)",
+                        "Test N": sm.get("records"),
+                        "Accuracy": fmt_pct(sm.get("accuracy")),
+                        "Precision": fmt_pct(sm.get("precision")),
+                        "Recall": fmt_pct(sm.get("recall")),
+                        "F1-Score": fmt_pct(sm.get("f1_score")),
+                        "Binary FPR": fmt_pct(sm.get("fpr")),
+                        "ROC-AUC": fmt_num(sm.get("roc_auc"), 4),
+                    })
+                if isinstance(ref_50, dict):
+                    rows.append({
+                        "Evaluation View": "Overall reference (t=0.50)",
+                        "Test N": ref_50.get("records"),
+                        "Accuracy": fmt_pct(ref_50.get("accuracy")),
+                        "Precision": fmt_pct(ref_50.get("precision")),
+                        "Recall": fmt_pct(ref_50.get("recall")),
+                        "F1-Score": fmt_pct(ref_50.get("f1_score")),
+                        "Binary FPR": fmt_pct(ref_50.get("fpr")),
+                        "ROC-AUC": fmt_num(ref_50.get("roc_auc"), 4),
+                    })
+                st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+
+        # -------- 4. A/B Experiment Results (Baseline vs CC+Tranco Variants) --------
+        st.divider()
+        st.subheader("4. A/B Experiment Results (Baseline vs. Common Crawl + Tranco)")
+        persisted_exps = persisted.get("experiments") or []
+        if not persisted_exps:
+            st.info(
+                "No persisted Common Crawl + Tranco A/B experiment JSON exists under "
+                "`results/multi_threat/` (0 files matching `*tranco*.json`). "
+                "Any prior A/B run was executed in-memory only for exploratory evaluation and is "
+                "deliberately **not** displayed as a saved/completed model result here."
+            )
+            st.caption(
+                "To publish A/B results into both dashboards automatically, persist the trained "
+                "experiment summary (with separate train, validation, and untouched test metrics) "
+                "to `results/multi_threat/*tranco*.json`."
+            )
+        else:
+            for exp in persisted_exps:
+                st.markdown(f"**Persisted Result:** `{exp.get('path')}`")
+                edata = exp.get("data") or {}
+                variants = edata.get("variants")
+                if isinstance(variants, dict) and variants:
+                    st.caption(
+                        f"Experiment ID: `{edata.get('experiment_id')}` | "
+                        f"Promoted to live scanner: `{edata.get('promoted_to_live_scanner')}` | "
+                        f"Production model modified: `{edata.get('active_production_model_modified')}` | "
+                        f"All 90%+ targets met: `{edata.get('target_90_plus_all_metrics_met')}`"
+                    )
+                    ab_rows = []
+                    for vname, vdata in variants.items():
+                        for split_label, key in (
+                            ("Val (t=0.60, PK_val)", None),
+                            ("Test (t=0.50, Untouched)", "test_at_0_50"),
+                            ("Test (t=0.60, Untouched)", "test_at_0_60"),
+                            ("Test (Val Best F1, Untouched)", "test_at_val_best_f1"),
+                            ("Test (Val FPR≤10%, Untouched)", "test_at_val_fpr_le_10"),
+                        ):
+                            if key is None:
+                                p = (vdata.get("validation_metrics_at_0_60") or {}).get("pk_val") or {}
+                                cc_fpr = ((vdata.get("validation_metrics_at_0_60") or {}).get("cc_val") or {}).get("overall_fpr")
+                                thr = 0.60
+                            else:
+                                bundle = vdata.get(key)
+                                if not isinstance(bundle, dict):
+                                    continue
+                                p = bundle.get("pk_overall") or {}
+                                cc_fpr = (bundle.get("cc_tranco_legit_test") or {}).get("overall_fpr")
+                                thr = bundle.get("threshold")
+                            ab_rows.append({
+                                "Variant": vname,
+                                "Split / Operating Point": split_label,
+                                "Thr": fmt_num(thr, 2),
+                                "Accuracy": fmt_pct(p.get("accuracy")),
+                                "Precision": fmt_pct(p.get("precision")),
+                                "Recall": fmt_pct(p.get("recall")),
+                                "F1-Score": fmt_pct(p.get("f1_score")),
+                                "PK FPR": fmt_pct(p.get("fpr")),
+                                "ROC-AUC": fmt_num(p.get("roc_auc"), 4),
+                                "CC+Tranco FPR": fmt_pct(cc_fpr),
+                            })
+                    if ab_rows:
+                        st.dataframe(pd.DataFrame(ab_rows), use_container_width=True, hide_index=True)
+                with st.expander("View Raw Saved JSON"):
+                    st.json(edata, expanded=False)
+
+        # -------- 5. Live Phishing URL Scanner --------
+        st.divider()
+        render_phishing_scanner(
+            ph_info=active_ph,
+            form_key="cc_tranco_phishing_scan_form",
+        )
 
 
 # ============================================================
@@ -636,6 +1342,12 @@ elif page == "NSL-KDD Experiments":
     st.write(
         "This section displays results from the original "
         "NSL-KDD centralized MLP and federated MLP experiments."
+    )
+
+    st.caption(
+        "Task: Binary classification (0=Normal, 1=Attack, average=binary) on official "
+        "KDDTest+ (22,544 rows, 122 features). Separate from the 5-class centralized MLP "
+        "shown under Multi-Threat & Phishing Scanner."
     )
 
     if nsl_central is None or nsl_federated is None:
@@ -693,7 +1405,10 @@ elif page == "CIC-IDS2017 Experiments":
         CIC-IDS2017 experiments use 69 numeric input features
         after preprocessing.
 
-        The task is binary classification:
+        The task is **binary classification** (`average=binary`, positive class = Attack)
+        on `data/cicids2017/processed/test.npz` (147,299 rows, **69 features**).
+        This is **separate** from the missing 78-feature `cicids2017_sampled_v1.csv`
+        6-class multiclass snapshot (24,403 test rows) shown on Multi-Threat & Phishing Scanner.
 
         - **Benign (0):** Normal network traffic
         - **Attack (1):** Intrusive or malicious network traffic
@@ -810,7 +1525,9 @@ elif page == "UNSW-NB15 Experiments":
         Federated training uses three IID clients and the
         FedAvg aggregation algorithm.
 
-        The classification task is binary:
+        The classification task is **binary** (`average=binary`, positive class = Attack)
+        on `testing-set` (82,332 rows, 194 features). Separate from the 10-class centralized MLP
+        shown on **Multi-Threat & Phishing Scanner**.
 
         - **Normal (0):** Normal network traffic
         - **Attack (1):** Attack traffic
@@ -1133,10 +1850,40 @@ elif page == "Trust-Based Aggregation":
     )
 
     st.info(
-        "The trust-specific validation split and partitions have "
-        "been created. The trust-aware CIC server/client implementation "
-        "and its experimental results are not yet confirmed complete."
+        "TrustFL v2 runs under results/trustfl/ implement reputation-based trust weighting, "
+        "malicious client isolation, TLS encryption, and optional Opacus Differential Privacy. "
+        "Legacy CIC-IDS2017 trust files also exist under results/cicids2017/."
     )
+
+    with st.spinner("Loading live TrustFL v2 runs from FastAPI..."):
+        exp_resp, exp_err = api_get("/api/experiments")
+    if exp_err:
+        st.warning(f"Could not load live TrustFL v2 experiments from FastAPI: {exp_err}")
+    elif isinstance(exp_resp, dict):
+        tfl_runs = [
+            e for e in (exp_resp.get("experiments") or [])
+            if e.get("group") == "trustfl_v2"
+        ]
+        st.subheader(f"Completed TrustFL v2 Runs ({len(tfl_runs)}) — Binary (pos=Attack)")
+        if tfl_runs:
+            rows = [
+                {
+                    "Experiment": e.get("experiment"),
+                    "Dataset": e.get("dataset_display"),
+                    "Partition": e.get("partition"),
+                    "Defense": e.get("defense"),
+                    "DP": "Yes" if e.get("dp_enabled") else "No",
+                    "TLS": "Yes" if e.get("tls_enabled") else "No",
+                    "Accuracy": fmt_pct((e.get("test_metrics") or {}).get("accuracy")),
+                    "F1 (Binary)": fmt_pct((e.get("test_metrics") or {}).get("f1_score")),
+                    "Binary FPR": fmt_pct((e.get("test_metrics") or {}).get("fpr")),
+                    "Isolated": ", ".join(f"C{c}" for c in (e.get("quarantined_clients") or [])) or "None",
+                }
+                for e in tfl_runs
+            ]
+            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No TrustFL v2 runs returned by /api/experiments.")
 
     st.subheader("Trust experiment datasets")
 
@@ -1396,22 +2143,49 @@ elif page == "Files and Implementation Status":
             ),
         },
 
-        # Planned modules
+        # TrustFL v2 & Multi-Threat modules
         {
-            "Component": "CIC trust-aware server and client",
-            "Status": "Pending implementation",
+            "Component": "CIC trust-aware server/client (legacy)",
+            "Status": (
+                "Results available (results/cicids2017/trust_*.json)"
+                if (RESULTS / "cicids2017" / "trust_honest_iid_metrics.json").exists()
+                else "Metrics file missing"
+            ),
         },
         {
-            "Component": "Reputation-based trust aggregation",
-            "Status": "Pending implementation and evaluation",
+            "Component": "Reputation-based trust aggregation (TrustFL v2)",
+            "Status": (
+                "Implemented (results/trustfl/*.json)"
+                if (RESULTS / "trustfl").exists() and any((RESULTS / "trustfl").glob("*.json"))
+                else "Not found"
+            ),
         },
         {
-            "Component": "Adversarial client evaluation",
-            "Status": "Pending",
+            "Component": "Adversarial client evaluation (label_flip / noise / scaling)",
+            "Status": (
+                "Results available (results/trustfl/)"
+                if (RESULTS / "trustfl").exists() and (
+                    any((RESULTS / "trustfl").glob("*attack*.json"))
+                    or any((RESULTS / "trustfl").glob("*label_flip*.json"))
+                )
+                else "Not found"
+            ),
         },
         {
-            "Component": "Formal differential privacy",
-            "Status": "Not implemented in the confirmed workflow",
+            "Component": "Formal differential privacy (Opacus RDP)",
+            "Status": (
+                "Results available (DP-enabled runs in results/trustfl/)"
+                if (RESULTS / "trustfl").exists() and any((RESULTS / "trustfl").glob("*_dp_*.json"))
+                else "Not found"
+            ),
+        },
+        {
+            "Component": "Real-dataset phishing detector",
+            "Status": (
+                "Candidate model present (phishing_rf_real_balanced.joblib)"
+                if (MODELS / "multi_threat" / "phishing_rf_real_balanced.joblib").exists()
+                else "Synthetic fallback only"
+            ),
         },
     ]
 
