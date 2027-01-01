@@ -31,6 +31,8 @@ export default function App() {
   const [multiSummary, setMultiSummary] = useState(null);
   const [samples, setSamples] = useState([]);
   const [error, setError] = useState("");
+  const [alertActionLoading, setAlertActionLoading] = useState("");
+  const [alertActionMessage, setAlertActionMessage] = useState("");
 
   // Scanner state
   const [phishUrl, setPhishUrl] = useState("http://secure-paypal-login.verify-account.tk/login?otp=9812");
@@ -56,16 +58,30 @@ export default function App() {
   const wsRef = useRef(null);
 
   const loadAll = async () => {
+    setAlertActionLoading("refresh");
+
     try {
+      const fetchJson = async (url) => {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || `Request failed: ${url}`);
+        }
+
+        return data;
+      };
+
       const [ov, ex, al, tls, mt, sm, dp] = await Promise.all([
-        fetch("/api/overview").then((r) => r.json()),
-        fetch("/api/experiments").then((r) => r.json()),
-        fetch("/api/alerts?limit=150").then((r) => r.json()),
-        fetch("/api/security/tls").then((r) => r.json()),
-        fetch("/api/multi-threat/summary").then((r) => r.json()),
-        fetch("/api/multi-threat/samples").then((r) => r.json()),
-        fetch("/api/dp/summary").then((r) => r.json()),
+        fetchJson("/api/overview"),
+        fetchJson("/api/experiments"),
+        fetchJson("/api/alerts?limit=150"),
+        fetchJson("/api/security/tls"),
+        fetchJson("/api/multi-threat/summary"),
+        fetchJson("/api/multi-threat/samples"),
+        fetchJson("/api/dp/summary"),
       ]);
+
       setOverview(ov);
       setExperiments(ex.experiments || []);
       setAlerts(al.alerts || []);
@@ -73,13 +89,23 @@ export default function App() {
       setMultiSummary(mt);
       setSamples(sm.samples || []);
       setDpSummary(dp);
-      const firstV2 = (ex.experiments || []).find((e) => e.group === "trustfl_v2");
-      if (firstV2 && !selectedExpId) setSelectedExpId(firstV2.experiment);
-      setError("");
-    } catch (err) {
-      setError(`Could not reach FastAPI backend: ${err.message}. Start backend on port 8000.`);
-    }
-  };
+
+      const firstV2 = (ex.experiments || []).find(
+        (e) => e.group === "trustfl_v2"
+      );
+
+      if (firstV2 && !selectedExpId) {
+        setSelectedExpId(firstV2.experiment);
+      }
+
+    setError("");
+  } catch (err) {
+    setError(`Dashboard refresh failed: ${err.message}`);
+  } finally {
+    setAlertActionLoading("");
+  }
+};
+
 
   useEffect(() => {
     loadAll();
@@ -127,21 +153,99 @@ export default function App() {
     return experiments.filter((e) => String(e.dataset).toLowerCase().includes(datasetFilter));
   }, [experiments, datasetFilter]);
 
+
   const unackCount = alerts.filter((a) => !a.acknowledged).length;
 
   const simulateAlert = async () => {
-    await fetch("/api/alerts/simulate", { method: "POST" });
+    setAlertActionLoading("simulate");
+    setAlertActionMessage("");
+
+    try {
+      const res = await fetch("/api/alerts/simulate", {
+        method: "POST",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.detail || "Could not generate alert.");
+      }
+
+      if (data.alert) {
+        setAlerts((prev) => [
+          data.alert,
+          ...prev.filter((a) => a.alert_id !== data.alert.alert_id),
+        ]);
+      }
+
+      setAlertActionMessage("Demo alert generated successfully.");
+    } catch (err) {
+      setAlertActionMessage(`Failed to generate alert: ${err.message}`);
+    } finally {
+      setAlertActionLoading("");
+    }
   };
 
   const ackAlert = async (alertId) => {
-    await fetch(`/api/alerts/${encodeURIComponent(alertId)}/acknowledge`, { method: "POST" });
-    setAlerts((prev) => prev.map((a) => (a.alert_id === alertId ? { ...a, acknowledged: true } : a)));
+    setAlertActionLoading(`ack-${alertId}`);
+    setAlertActionMessage("");
+
+    try {
+      const res = await fetch(
+        `/api/alerts/${encodeURIComponent(alertId)}/acknowledge`,
+        { method: "POST" }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.detail || "Could not acknowledge alert.");
+      }
+
+      setAlerts((prev) =>
+        prev.map((a) =>
+          a.alert_id === alertId
+            ? (data.alert || { ...a, acknowledged: true })
+            : a
+        )
+      );
+
+      setAlertActionMessage("Alert acknowledged successfully.");
+    } catch (err) {
+      setAlertActionMessage(`Acknowledge failed: ${err.message}`);
+    } finally {
+      setAlertActionLoading("");
+    }
   };
 
   const clearAlerts = async () => {
-    await fetch("/api/alerts/clear", { method: "DELETE" });
-    setAlerts([]);
+    if (!window.confirm("Are you sure you want to clear all alerts?")) {
+      return;
+    }
+
+    setAlertActionLoading("clear");
+    setAlertActionMessage("");
+
+    try {
+      const res = await fetch("/api/alerts/clear", {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.detail || "Could not clear alerts.");
+      }
+
+      setAlerts([]);
+      setAlertActionMessage("All alerts cleared successfully.");
+    } catch (err) {
+      setAlertActionMessage(`Clear failed: ${err.message}`);
+    } finally {
+      setAlertActionLoading("");
+    }
   };
+
 
   const runPhishing = async (e) => {
     e.preventDefault();
@@ -194,8 +298,8 @@ export default function App() {
             >
               <span>{t.label}</span>
               {t.id === "alerts" && unackCount > 0 && (
-                <span className="badge danger">{unackCount}</span>
-              )}
+  <span className="badge danger">{unackCount}</span>
+)}
             </button>
           ))}
         </nav>
@@ -221,13 +325,34 @@ export default function App() {
             <h1>{TABS.find((t) => t.id === tab)?.label}</h1>
             <p>AI-Based Privacy-Preserving Federated Intrusion Detection with Reputation-Based Trust Aggregation</p>
           </div>
-          <div className="actions">
-            <button className="btn" onClick={loadAll}>Refresh</button>
-            <button className="btn primary" onClick={simulateAlert}>Simulate Live Alert</button>
-            <a className="btn" href="/api/reports/threat-intel?format=html" target="_blank" rel="noreferrer">
-              Export HTML Report
-            </a>
-          </div>
+
+<div className="actions">
+  <button
+    className="btn"
+    onClick={loadAll}
+    disabled={alertActionLoading !== ""}
+  >
+    Refresh
+  </button>
+   {alertActionLoading === "refresh" ? "Refreshing..." : "Refresh"}
+  <button
+    className="btn primary"
+    onClick={simulateAlert}
+    disabled={alertActionLoading !== ""}
+  >
+    {alertActionLoading === "simulate" ? "Generating..." : "Simulate Live Alert"}
+  </button>
+
+  <a
+    className="btn"
+    href="/api/reports/threat-intel?format=html"
+    target="_blank"
+    rel="noreferrer"
+  >
+    Export HTML Report
+  </a>
+</div>
+
         </div>
 
         {error && (
@@ -272,7 +397,9 @@ export default function App() {
                   <div key={m.module} className="result-box" style={{ marginTop: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                       <strong>{m.module}</strong>
-                      <span className="badge ok">{m.status}</span>
+                      <span className={`badge ${m.status === "Implemented" ? "ok" : "warn"}`}>
+  {m.status}
+</span>
                     </div>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.name}</div>
                     <div className="muted">{m.detail}</div>
@@ -446,11 +573,41 @@ export default function App() {
           <div className="card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
               <h2>Real-Time Alert Stream ({alerts.length})</h2>
-              <div className="actions">
-                <button className="btn primary" onClick={simulateAlert}>Trigger Demo Alert</button>
-                <button className="btn danger" onClick={clearAlerts}>Clear All</button>
-              </div>
+
+<div className="actions">
+  <button
+    className="btn primary"
+    onClick={simulateAlert}
+    disabled={alertActionLoading !== ""}
+  >
+    {alertActionLoading === "simulate" ? "Generating..." : "Trigger Demo Alert"}
+  </button>
+
+  <button
+    className="btn danger"
+    onClick={clearAlerts}
+    disabled={alertActionLoading !== ""}
+  >
+    {alertActionLoading === "clear" ? "Clearing..." : "Clear All"}
+  </button>
+</div>
+
             </div>
+
+{alertActionMessage && (
+  <div
+    className="result-box"
+    style={{
+      marginBottom: 12,
+      borderColor: alertActionMessage.toLowerCase().includes("failed")
+        ? "#ef4444"
+        : "#22c55e",
+    }}
+  >
+    {alertActionMessage}
+  </div>
+)}
+
             {alerts.length === 0 ? (
               <p className="muted">No alerts yet. Run a scan in Multi-Threat Scanner or click Trigger Demo Alert.</p>
             ) : (
@@ -467,9 +624,19 @@ export default function App() {
                       {String(a.timestamp || "").slice(0, 19).replace("T", " ")} UTC | source={a.source}
                     </div>
                   </div>
-                  {!a.acknowledged && (
-                    <button className="btn" onClick={() => ackAlert(a.alert_id)}>Acknowledge</button>
-                  )}
+
+{!a.acknowledged && (
+  <button
+    className="btn"
+    onClick={() => ackAlert(a.alert_id)}
+    disabled={alertActionLoading !== ""}
+  >
+    {alertActionLoading === `ack-${a.alert_id}`
+      ? "Acknowledging..."
+      : "Acknowledge"}
+  </button>
+)}
+
                 </div>
               ))
             )}

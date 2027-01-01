@@ -3,7 +3,6 @@ import argparse
 
 import flwr as fl
 import torch
-from torch import nn
 from opacus import PrivacyEngine
 
 from fl_common import (
@@ -29,6 +28,7 @@ class IDSClient(fl.client.NumPyClient):
         self,
         client_id,
         partition,
+        seed=42,
         use_dp=False,
         noise_multiplier=DP_NOISE_MULTIPLIER,
         max_grad_norm=DP_MAX_GRAD_NORM,
@@ -37,11 +37,18 @@ class IDSClient(fl.client.NumPyClient):
     ):
 
         self.client_id = client_id
+        self.partition = partition
+        self.seed = seed
+
+        # Reproducible client model initialization
+        torch.manual_seed(seed + client_id)
         self.model = IDSNet()
 
+        # Load the correct seed-specific client partition
         self.loader, self.num_examples = load_client_loader(
-            client_id,
-            partition,
+            client_id=client_id,
+            partition=partition,
+            seed=seed,
         )
 
         self.use_dp = use_dp
@@ -84,7 +91,7 @@ class IDSClient(fl.client.NumPyClient):
 
     def fit(self, parameters, config):
 
-        # Receive global model weights.
+        # Receive global model weights
         set_parameters(self.model, parameters)
 
         if self.use_dp:
@@ -155,6 +162,12 @@ def main():
     )
 
     parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+    )
+
+    parser.add_argument(
         "--server",
         default="127.0.0.1:8080",
     )
@@ -209,11 +222,12 @@ def main():
         if args.max_grad_norm <= 0:
             parser.error("--max-grad-norm must be positive")
 
-    torch.manual_seed(42 + args.client_id)
+    torch.manual_seed(args.seed + args.client_id)
 
     client = IDSClient(
         client_id=args.client_id,
         partition=args.partition,
+        seed=args.seed,
         use_dp=args.dp,
         noise_multiplier=args.noise_multiplier,
         max_grad_norm=args.max_grad_norm,
@@ -221,11 +235,19 @@ def main():
         total_rounds=args.total_rounds,
     )
 
+    print(
+        f"Client {args.client_id}: "
+        f"partition={args.partition}, "
+        f"seed={args.seed}, "
+        f"records={client.num_examples}",
+        flush=True,
+    )
+
     if args.selftest:
 
         start = get_parameters(client.model)
 
-        print("\nTesting DP training across two rounds...\n")
+        print("\nTesting training across two rounds...\n")
 
         for round_number in range(1, 3):
 
